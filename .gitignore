@@ -1,0 +1,10 @@
+# Local private files (absolute paths, exact rooms/seats, private ICS) - NEVER commit
+local/
+dist/
+_work/
+__pycache__/
+*.pyc
+.pytest_cache/
+node_modules/
+.DS_Store
+Thumbs.db

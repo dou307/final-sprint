@@ -63,6 +63,46 @@ test("reflection save keeps text", () => {
   assert.equal(state.reflections[schedule.days[0].date].text, "今天推进了 Ch1");
 });
 
+test("reorder task supports same-slot and cross-slot movement", () => {
+  const date = schedule.days[0].date;
+  const tasks = State.getTasksForDate(schedule, State.blankState(), date);
+  const morning = tasks.filter((task) => task.slot === "morning");
+  const evening = tasks.filter((task) => task.slot === "evening");
+  assert.ok(morning.length >= 2);
+  assert.ok(evening.length >= 1);
+
+  let state = State.reorderTask(State.blankState(), schedule, date, morning[0].id, "morning", morning[1].id, "after");
+  let reordered = State.getTasksForDate(schedule, state, date);
+  assert.equal(reordered.findIndex((task) => task.id === morning[0].id), reordered.findIndex((task) => task.id === morning[1].id) + 1);
+  assert.deepEqual(state.taskOrderByDate[date].order, reordered.map((task) => task.id));
+
+  state = State.reorderTask(state, schedule, date, morning[0].id, "evening", evening[0].id, "before");
+  reordered = State.getTasksForDate(schedule, state, date);
+  assert.equal(reordered.find((task) => task.id === morning[0].id).slot, "evening");
+  assert.equal(reordered.findIndex((task) => task.id === morning[0].id), reordered.findIndex((task) => task.id === evening[0].id) - 1);
+
+  const beforeSelfDrop = State.getTasksForDate(schedule, state, date).map((task) => task.id);
+  const afterSelfDrop = State.reorderTask(state, schedule, date, morning[0].id, "evening", morning[0].id, "end");
+  assert.deepEqual(State.getTasksForDate(schedule, afterSelfDrop, date).map((task) => task.id), beforeSelfDrop);
+
+  // Same-slot reorder after cross-slot move must preserve the overridden slot
+  if (evening.length >= 1) {
+    const movedWithinEvening = State.reorderTask(state, schedule, date, morning[0].id, "evening", evening[0].id, "after");
+    assert.equal(State.getTasksForDate(schedule, movedWithinEvening, date).find((task) => task.id === morning[0].id).slot, "evening");
+  }
+
+  const restored = State.importState(State.exportState(state));
+  assert.deepEqual(State.getTasksForDate(schedule, restored, date).map((task) => task.id), reordered.map((task) => task.id));
+});
+
+test("subtask completion uses the shared completed map", () => {
+  const subtaskId = schedule.days[0].tasks[0].subtasks[0].id;
+  const state = State.toggleCompletion(State.blankState(), `sub:${subtaskId}`, true);
+  assert.equal(state.completed[`sub:${subtaskId}`], true);
+  const restored = State.importState(State.exportState(state));
+  assert.equal(restored.completed[`sub:${subtaskId}`], true);
+});
+
 test("cross-device merge is deterministic and preserves independent progress", () => {
   const left = State.logFocus(State.toggleCompletion(State.blankState(), "a", true), "cn", 25, "2026-12-27");
   const right = State.logFocus(State.toggleCompletion(State.blankState(), "b", true), "cn", 40, "2026-12-27");
@@ -72,6 +112,28 @@ test("cross-device merge is deterministic and preserves independent progress", (
   assert.equal(one.completed.a, true);
   assert.equal(one.completed.b, true);
   assert.equal(one.focusMinutes.cn, 40);
+});
+
+test("cross-device merge chooses the newest order and slot records deterministically", () => {
+  const date = schedule.days[0].date;
+  const first = schedule.days[0].tasks[0];
+  const second = schedule.days[0].tasks[1];
+  const base = State.blankState();
+  const older = {
+    ...base,
+    taskOrderByDate: { [date]: { order: [first.id, second.id], updatedAt: "2026-12-27T01:00:00.000Z" } },
+    slotOverrides: { [first.id]: { slot: "morning", updatedAt: "2026-12-27T01:00:00.000Z" } },
+  };
+  const newer = {
+    ...base,
+    taskOrderByDate: { [date]: { order: [second.id, first.id], updatedAt: "2026-12-27T02:00:00.000Z" } },
+    slotOverrides: { [first.id]: { slot: "evening", updatedAt: "2026-12-27T02:00:00.000Z" } },
+  };
+  const one = State.mergeStates(older, newer);
+  const two = State.mergeStates(newer, older);
+  assert.deepEqual(one, two);
+  assert.deepEqual(one.taskOrderByDate[date].order, [second.id, first.id]);
+  assert.equal(one.slotOverrides[first.id].slot, "evening");
 });
 
 test("import and export validate the state contract", () => {
@@ -107,5 +169,12 @@ test("import and export validate the state contract", () => {
       actions: [{ kind: "web", label: "x", url: "data:text/html,<script>1</script>" }],
     }),
     /不安全的外部链接协议/,
+  );
+  assert.throws(
+    () => State.importState(JSON.stringify({
+      version: 1,
+      slotOverrides: { "task-1": { slot: "midnight", updatedAt: "2026-12-27T00:00:00.000Z" } },
+    })),
+    /非法 slot/,
   );
 });

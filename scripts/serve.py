@@ -16,8 +16,8 @@ import os
 import subprocess
 import sys
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
-from pathlib import Path
-from urllib.parse import parse_qs, unquote, urlsplit
+from pathlib import Path, PurePosixPath
+from urllib.parse import parse_qs, quote, unquote, urlsplit
 
 ROOT = Path(__file__).resolve().parent.parent
 LOCAL_DIR = ROOT / "local"
@@ -36,7 +36,93 @@ def load_json_safe(path: Path, default):
     return json.loads(path.read_text(encoding="utf-8"))
 
 
-def open_local_target(target_path: Path, reveal: bool = False) -> None:
+def _safe_vault_rel(raw_rel: str) -> str | None:
+    norm = str(raw_rel or "").replace("\\", "/").strip("/")
+    if not norm:
+        return None
+    parts = PurePosixPath(norm).parts
+    if not parts or any(p in {"", ".", ".."} or ":" in p for p in parts):
+        return None
+    return "/".join(parts)
+
+
+def resolve_obsidian_uri(target_path: Path, obsidian_map: dict | None = None) -> str | None:
+    """Resolve a local .md file to an obsidian://open URI using gitignored local/obsidian-map.json."""
+    if not target_path.exists() or not target_path.is_file() or target_path.suffix.lower() != ".md":
+        return None
+    cfg = obsidian_map if obsidian_map is not None else load_json_safe(LOCAL_DIR / "obsidian-map.json", {})
+    vault_name = str(cfg.get("vaultName") or "").strip()
+    vault_root_raw = str(cfg.get("vaultRoot") or "").strip()
+    if not vault_name or not vault_root_raw:
+        return None
+
+    vault_root = Path(vault_root_raw).resolve()
+    if not vault_root.exists() or not vault_root.is_dir():
+        return None
+
+    resolved = target_path.resolve()
+    rel_file: str | None = None
+
+    try:
+        rel_file = _safe_vault_rel(resolved.relative_to(vault_root).as_posix())
+    except ValueError:
+        for fm in cfg.get("fileMappings") or []:
+            src = str(fm.get("sourcePath") or "").strip()
+            vfile = _safe_vault_rel(str(fm.get("vaultFile") or ""))
+            if src and vfile and resolved == Path(src).resolve():
+                rel_file = vfile
+                break
+        if rel_file is None:
+            for dm in cfg.get("dirMappings") or []:
+                sp_raw = str(dm.get("sourcePrefix") or "").strip()
+                vp = _safe_vault_rel(str(dm.get("vaultPrefix") or ""))
+                if not sp_raw or not vp:
+                    continue
+                try:
+                    sub = _safe_vault_rel(resolved.relative_to(Path(sp_raw).resolve()).as_posix())
+                    if sub:
+                        rel_file = _safe_vault_rel(f"{vp}/{sub}")
+                        break
+                except ValueError:
+                    continue
+
+    if not rel_file:
+        return None
+
+    # Lexically verify the candidate remains strictly inside vault_root (blocks traversal while supporting valid NTFS junctions)
+    vault_norm = os.path.normcase(os.path.normpath(str(vault_root)))
+    candidate = vault_root / Path(*PurePosixPath(rel_file).parts)
+    cand_norm = os.path.normcase(os.path.normpath(str(candidate)))
+    try:
+        if os.path.commonpath([vault_norm, cand_norm]) != vault_norm or cand_norm == vault_norm:
+            return None
+    except ValueError:
+        return None
+    if not candidate.exists() or not candidate.is_file():
+        return None
+    return f"obsidian://open?vault={quote(vault_name, safe='')}&file={quote(rel_file, safe='')}"
+
+
+def open_local_target(target_path: Path, reveal: bool = False, *, require_whitelist: bool = True) -> str:
+    if not target_path.exists():
+        raise FileNotFoundError(f"Target does not exist: {target_path}")
+    if require_whitelist:
+        resources = load_json_safe(LOCAL_DIR / "resources.json", {})
+        allowed = {Path(p).resolve() for p in resources.values() if p}
+        if target_path.resolve() not in allowed:
+            raise PermissionError("Target path is not in local/resources.json whitelist")
+
+    if not reveal:
+        obs_uri = resolve_obsidian_uri(target_path)
+        if obs_uri:
+            if sys.platform == "win32":
+                os.startfile(obs_uri)  # type: ignore[attr-defined]
+            elif sys.platform == "darwin":
+                subprocess.Popen(["open", obs_uri])
+            else:
+                subprocess.Popen(["xdg-open", obs_uri])
+            return "obsidian"
+
     if sys.platform == "win32":
         if reveal:
             subprocess.Popen(["explorer.exe", f"/select,{str(target_path)}"])
@@ -48,6 +134,7 @@ def open_local_target(target_path: Path, reveal: bool = False) -> None:
     else:
         target = target_path.parent if reveal else target_path
         subprocess.Popen(["xdg-open", str(target)])
+    return "reveal" if reveal else "system"
 
 
 def make_handler(static_dir: Path, port: int, quiet: bool = False):
@@ -227,11 +314,11 @@ def make_handler(static_dir: Path, port: int, quiet: bool = False):
                 self._send_json(404, {"ok": False, "error": "Target file no longer exists on disk"}, origin)
                 return
             try:
-                open_local_target(target, reveal=(parsed.path == "/api/reveal"))
+                opened_with = open_local_target(target, reveal=(parsed.path == "/api/reveal"))
             except Exception as exc:
                 self._send_json(500, {"ok": False, "error": str(exc)}, origin)
                 return
-            self._send_json(200, {"ok": True, "id": rid, "name": target.name}, origin)
+            self._send_json(200, {"ok": True, "id": rid, "name": target.name, "openedWith": opened_with}, origin)
 
     return CompanionHandler
 

@@ -102,6 +102,7 @@ class BuildAndDataTests(unittest.TestCase):
             resources = json.loads(resources_path.read_text(encoding="utf-8"))
             resource_id = next(iter(resources))
             with mock.patch.object(serve, "open_local_target") as opener:
+                opener.return_value = "system"
                 body = json.dumps({"resourceId": resource_id}).encode("utf-8")
                 status, _, payload = self.request(
                     "POST",
@@ -112,6 +113,78 @@ class BuildAndDataTests(unittest.TestCase):
                 self.assertEqual(status, 200)
                 self.assertIn(b'"ok": true', payload)
                 opener.assert_called_once()
+
+    def test_obsidian_uri_resolution(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            vault = root / "Vault"
+            vault.mkdir()
+            (vault / "Main.md").write_text("# main", encoding="utf-8")
+            (vault / "Mapped" / "Dir.md").parent.mkdir()
+            (vault / "Mapped" / "Dir.md").write_text("# dir", encoding="utf-8")
+            (vault / "Mapped File.md").write_text("# file", encoding="utf-8")
+            source = root / "source"
+            source.mkdir()
+            direct = vault / "Main.md"
+            mapped_dir_source = source / "notes" / "Dir.md"
+            mapped_dir_source.parent.mkdir(parents=True)
+            mapped_dir_source.write_text("# dir", encoding="utf-8")
+            mapped_file_source = source / "renamed.md"
+            mapped_file_source.write_text("# file", encoding="utf-8")
+
+            config = {
+                "vaultName": "Study Vault",
+                "vaultRoot": str(vault),
+                "dirMappings": [
+                    {"sourcePrefix": str(source / "notes"), "vaultPrefix": "Mapped"},
+                ],
+                "fileMappings": [
+                    {"sourcePath": str(mapped_file_source), "vaultFile": "Mapped File.md"},
+                ],
+            }
+            self.assertEqual(
+                serve.resolve_obsidian_uri(direct, config),
+                "obsidian://open?vault=Study%20Vault&file=Main.md",
+            )
+            self.assertEqual(
+                serve.resolve_obsidian_uri(mapped_dir_source, config),
+                "obsidian://open?vault=Study%20Vault&file=Mapped%2FDir.md",
+            )
+            self.assertEqual(
+                serve.resolve_obsidian_uri(mapped_file_source, config),
+                "obsidian://open?vault=Study%20Vault&file=Mapped%20File.md",
+            )
+            self.assertIsNone(serve.resolve_obsidian_uri(vault / "file.pdf", config))
+            directory = vault / "Mapped"
+            self.assertIsNone(serve.resolve_obsidian_uri(directory, config))
+
+            # Reject directory disguised with .md suffix
+            fake_dir = vault / "Folder.md"
+            fake_dir.mkdir()
+            self.assertIsNone(serve.resolve_obsidian_uri(fake_dir, config))
+
+            # Reject nonexistent source path even when vault target exists
+            missing_src = source / "ghost.md"
+            ghost_cfg = {
+                **config,
+                "fileMappings": [{"sourcePath": str(missing_src), "vaultFile": "Mapped File.md"}],
+            }
+            self.assertIsNone(serve.resolve_obsidian_uri(missing_src, ghost_cfg))
+
+            # Reject vault path traversal (../Outside.md)
+            outside = root / "Outside.md"
+            outside.write_text("# outside", encoding="utf-8")
+            traversal_src = source / "escape.md"
+            traversal_src.write_text("# escape", encoding="utf-8")
+            traversal_cfg = {
+                **config,
+                "fileMappings": [{"sourcePath": str(traversal_src), "vaultFile": "../Outside.md"}],
+            }
+            self.assertIsNone(serve.resolve_obsidian_uri(traversal_src, traversal_cfg))
+
+            # Reject unwhitelisted direct helper call
+            with self.assertRaises(PermissionError):
+                serve.open_local_target(direct)
 
 
 if __name__ == "__main__":

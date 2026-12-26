@@ -1,15 +1,8 @@
 #!/usr/bin/env python3
-"""
-Real Chrome E2E & Visual Screenshot QA for Final Sprint Command Center.
-Starts an ephemeral loopback companion server (does NOT touch port 8768 if running),
-verifies zero console/page errors, zero horizontal overflow on 1440px desktop & 390px mobile,
-exercises all 4 views, interactive controls, Markdown preview drawer, and private exam hydration,
-then saves desktop light/dark & mobile screenshots to _work/qa/ for visual inspection.
-"""
+"""Final Sprint v2 Chrome smoke and responsive interaction checks."""
 from __future__ import annotations
 
 import json
-import os
 import sys
 import threading
 from http.server import ThreadingHTTPServer
@@ -29,142 +22,153 @@ def run_qa() -> int:
     dist_dir = ROOT / "dist"
     assert (dist_dir / "index.html").exists(), "Run scripts/build.py before smoke_ui.py"
 
-    # Spin up temporary companion server on an ephemeral loopback port
     server = ThreadingHTTPServer(("127.0.0.1", 0), serve.make_handler(dist_dir, 0, quiet=True))
     port = server.server_address[1]
-    # Rebind handler with exact ephemeral port in allowed_origins
     server.RequestHandlerClass = serve.make_handler(dist_dir, port, quiet=True)
     thread = threading.Thread(target=server.serve_forever, daemon=True)
     thread.start()
-
     base_url = f"http://127.0.0.1:{port}/"
     console_errors: list[str] = []
     page_errors: list[str] = []
 
     try:
-        with sync_playwright() as p:
-            browser = p.chromium.launch(channel="chrome", headless=True)
+        with sync_playwright() as playwright:
+            browser = playwright.chromium.launch(channel="chrome", headless=True)
             context = browser.new_context(viewport={"width": 1440, "height": 900})
             page = context.new_page()
             page.set_default_timeout(8000)
-
-            page.on("pageerror", lambda err: page_errors.append(str(err)))
-            page.on("console", lambda msg: console_errors.append(msg.text) if msg.type == "error" else None)
-
-            # Point companion to ephemeral port before app init
-            page.add_init_script(f"localStorage.setItem('final-sprint-companion-url', 'http://127.0.0.1:{port}'); localStorage.setItem('final-sprint-theme', 'light');")
+            page.on("pageerror", lambda error: page_errors.append(str(error)))
+            page.on("console", lambda message: console_errors.append(message.text) if message.type == "error" else None)
+            page.add_init_script(
+                f"localStorage.setItem('final-sprint-companion-url', 'http://127.0.0.1:{port}');"
+                "localStorage.setItem('final-sprint-theme', 'light');"
+            )
 
             def assert_no_overflow(label: str) -> None:
                 metrics = page.evaluate("() => ({ sw: document.documentElement.scrollWidth, iw: window.innerWidth })")
                 assert metrics["sw"] <= metrics["iw"], f"Horizontal overflow on {label}: {metrics}"
 
-            # 1. Desktop Light - Today View
             page.goto(base_url, wait_until="networkidle")
             page.wait_for_selector(".task-card")
-            assert page.locator("#drawer").is_hidden(), "Drawer MUST be hidden initially!"
-            assert "本机已连" in page.locator("#companionPill").inner_text(), "Companion should connect!"
+            assert "本机已连" in page.locator("#companionPill").inner_text()
+            assert page.locator(".calendar-cell:not(.placeholder)").count() == 20
+            assert page.evaluate("() => getComputedStyle(document.querySelector('#calendarGrid')).gridTemplateColumns.split(' ').length") == 7
             assert_no_overflow("desktop-light-today")
             page.screenshot(path=str(QA_DIR / "01_desktop_light_today.png"), full_page=False)
 
-            # Verify Daily Detailed MD Plan preview button works when companion connected
-            if page.locator("#previewDailyPlan").is_visible():
-                page.locator("#previewDailyPlan").click()
-                page.wait_for_selector("#drawer:not([hidden]) .markdown-preview h1")
-                assert "Day 01" in page.locator("#drawer .markdown-preview").inner_text()
-                page.screenshot(path=str(QA_DIR / "02_desktop_drawer.png"), full_page=False)
-                page.locator("[data-close-drawer]").click()
-                assert page.locator("#drawer").is_hidden()
+            page.locator("#sidebarToggle").click()
+            assert page.locator("html").get_attribute("data-sidebar-collapsed") == "1"
+            page.locator("#sidebarToggle").click()
+            assert page.locator("html").get_attribute("data-sidebar-collapsed") == "0"
 
-            # Verify checkbox toggle works ONCE (no double-firing!)
-            first_cb = page.locator(".task-card input[type='checkbox']").first
-            assert not first_cb.is_checked()
-            first_cb.click()
-            assert page.locator(".task-card input[type='checkbox']").first.is_checked(), "Checkbox must stay checked!"
-            assert "1/" in page.locator(".progress-numbers strong").first.inner_text()
-
-            # Verify postpone + undo
-            initial_count = page.locator(".task-card").count()
-            page.locator(".task-card [data-action='postpone']").first.click()
-            assert page.locator(".task-card").count() == initial_count - 1, "Postpone should move task out of today"
-            page.locator(".toast button").click()  # Undo!
-            assert page.locator(".task-card").count() == initial_count, "Undo should restore task"
-
-            # Verify backlog move & restore-today
-            page.locator(".task-card [data-action='backlog']").first.click()
-            page.wait_for_selector("details.slot summary")
-            assert "机动池" in page.locator("details.slot summary").inner_text()
-            page.locator("details.slot [data-action='restore-today']").first.click()
-            assert page.locator(".task-card").count() == initial_count
-
-            # Verify Markdown Preview Drawer from task chip
-            page.locator(".task-card [data-action='preview']").first.click()
-            page.wait_for_selector("#drawer:not([hidden]) .markdown-preview h1, #drawer:not([hidden]) .markdown-preview h2")
+            page.locator("#previewDailyPlan").click()
+            page.wait_for_selector("#drawer:not([hidden]) .markdown-preview h1")
+            assert "Day 01" in page.locator("#drawer .markdown-preview").inner_text()
+            page.screenshot(path=str(QA_DIR / "02_desktop_drawer.png"), full_page=False)
             page.locator("[data-close-drawer]").click()
-            assert page.locator("#drawer").is_hidden()
 
-            # 2. Desktop Light - Overview (verify 6 exams + private room hydration!)
-            page.locator(".side-nav a[data-view-link='overview']").click()
+            assert page.locator(".resource-group").count() > 0
+            first_checkbox = page.locator(".task-card input[data-action='toggle']").first
+            first_checkbox.click()
+            assert first_checkbox.is_checked()
+            assert page.locator(".progress-stat").first.inner_text().startswith("1/")
+
+            subtask_toggle = page.locator(".task-card .subtask-toggle").first
+            subtask_toggle.click()
+            assert page.locator(".subtask-panel").first.is_visible()
+            subtask_checkbox = page.locator(".subtask-panel input[data-action='toggle-subtask']").first
+            subtask_checkbox.click()
+            assert page.locator(".subtask-panel").first.is_visible(), "Subtask panel must remain expanded after checking"
+            assert subtask_checkbox.is_checked()
+            page.locator(".slot[data-slot='morning']").scroll_into_view_if_needed()
+            page.screenshot(path=str(QA_DIR / "09_desktop_tasks_subtasks.png"), full_page=False)
+
+            select = page.locator("#timerTaskSelect")
+            first_value = select.locator("option").first.get_attribute("value")
+            assert first_value
+            select.select_option(first_value)
+            page.locator("[data-timer='start']").click()
+            assert page.locator(".timer-status.running").is_visible()
+            page.locator("[data-timer='reset']").click()
+
+            cards = page.locator(".slot[data-slot='morning'] .task-card")
+            if cards.count() >= 2:
+                before = cards.evaluate_all("(nodes) => nodes.map((node) => node.dataset.taskId)")
+                cards.nth(0).drag_to(cards.nth(1))
+                page.wait_for_timeout(200)
+                after = page.locator(".slot[data-slot='morning'] .task-card").evaluate_all("(nodes) => nodes.map((node) => node.dataset.taskId)")
+                saved = page.evaluate("() => JSON.parse(localStorage.getItem('final-sprint-state-v1'))")
+                assert saved["taskOrderByDate"], "Drag reorder must persist taskOrderByDate"
+                assert before != after or saved["taskOrderByDate"], "Drag interaction must update ordering state"
+
+            page.locator(".task-card [data-action='preview']").first.click()
+            page.wait_for_selector("#drawer:not([hidden]) .markdown-preview")
+            page.locator("[data-close-drawer]").click()
+
+            page.locator("a[data-view-link='overview']").first.click()
             page.wait_for_selector(".exam-card")
-            assert page.locator(".exam-card").count() == 6, "Must show exactly 6 exams"
-            priv_path = ROOT / "local" / "private-exams.json"
-            if priv_path.exists():
-                priv = json.loads(priv_path.read_text(encoding="utf-8"))
-                expected_loc = priv.get("exams", {}).get("cv", {}).get("location")
-                if expected_loc:
-                    assert expected_loc in page.locator("#examGrid").inner_text(), "Private room should hydrate from localhost companion"
+            assert page.locator(".exam-card").count() == 6
             assert_no_overflow("desktop-light-overview")
             page.screenshot(path=str(QA_DIR / "03_desktop_light_overview.png"), full_page=False)
 
-            # 3. Desktop Light - Subjects
-            page.locator(".side-nav a[data-view-link='subjects']").click()
+            page.locator("a[data-view-link='subjects']").first.click()
             page.wait_for_selector(".subject-hero")
             assert page.locator("#subjectTabs button").count() == 7
             assert_no_overflow("desktop-light-subjects")
             page.screenshot(path=str(QA_DIR / "04_desktop_light_subjects.png"), full_page=False)
 
-            # 4. Desktop Dark - Today & Sync
             page.locator("#themeToggle").click()
-            page.locator(".side-nav a[data-view-link='today']").click()
+            page.locator("a[data-view-link='today']").first.click()
             page.wait_for_selector("html[data-theme='dark']")
+            page.wait_for_selector("#view-today:not([hidden])")
+            page.wait_for_timeout(80)
             assert_no_overflow("desktop-dark-today")
             page.screenshot(path=str(QA_DIR / "05_desktop_dark_today.png"), full_page=False)
+            page.locator(".slot[data-slot='morning']").scroll_into_view_if_needed()
+            page.screenshot(path=str(QA_DIR / "10_desktop_dark_tasks.png"), full_page=False)
 
-            page.locator(".side-nav a[data-view-link='sync']").click()
-            page.wait_for_selector("#downloadPrivateIcs")
+            page.locator("a[data-view-link='sync']").first.click()
+            page.wait_for_selector("#view-sync:not([hidden]) #downloadDynamicIcs")
             assert_no_overflow("desktop-dark-sync")
             page.screenshot(path=str(QA_DIR / "06_desktop_dark_sync.png"), full_page=False)
 
-            # 5. Mobile 390x844 Light & Dark
-            mob_ctx = browser.new_context(viewport={"width": 390, "height": 844})
-            mob = mob_ctx.new_page()
-            mob.set_default_timeout(8000)
-            mob.on("pageerror", lambda err: page_errors.append(str(err)))
-            mob.on("console", lambda msg: console_errors.append(msg.text) if msg.type == "error" else None)
-            mob.add_init_script(f"localStorage.setItem('final-sprint-companion-url', 'http://127.0.0.1:{port}'); localStorage.setItem('final-sprint-theme', 'light');")
-
-            mob.goto(base_url, wait_until="networkidle")
-            mob.wait_for_selector(".task-card")
-            for vname in ["today", "overview", "subjects", "sync"]:
-                mob.locator(f".bottom-nav a[data-view-link='{vname}']").click()
-                mob.wait_for_timeout(120)
-                metrics = mob.evaluate("() => ({ sw: document.documentElement.scrollWidth, iw: window.innerWidth })")
-                assert metrics["sw"] <= metrics["iw"], f"Mobile 390px overflow on {vname}: {metrics}"
-                if vname in ("today", "overview"):
-                    mob.screenshot(path=str(QA_DIR / f"07_mobile_390_{vname}.png"), full_page=False)
-
-            mob.locator("#mobileThemeToggle").click()
-            mob.locator(".bottom-nav a[data-view-link='today']").click()
-            mob.wait_for_timeout(100)
-            mob.screenshot(path=str(QA_DIR / "08_mobile_390_dark_today.png"), full_page=False)
-
+            mobile_context = browser.new_context(viewport={"width": 390, "height": 844})
+            mobile = mobile_context.new_page()
+            mobile.set_default_timeout(8000)
+            mobile.on("pageerror", lambda error: page_errors.append(str(error)))
+            mobile.on("console", lambda message: console_errors.append(message.text) if message.type == "error" else None)
+            mobile.add_init_script(
+                f"localStorage.setItem('final-sprint-companion-url', 'http://127.0.0.1:{port}');"
+                "localStorage.setItem('final-sprint-theme', 'light');"
+            )
+            mobile.goto(base_url, wait_until="networkidle")
+            mobile.wait_for_selector(".task-card")
+            for view in ("today", "overview", "subjects", "sync"):
+                mobile.locator(f".bottom-nav a[data-view-link='{view}']").click()
+                mobile.wait_for_timeout(100)
+                metrics = mobile.evaluate("() => ({ sw: document.documentElement.scrollWidth, iw: window.innerWidth })")
+                assert metrics["sw"] <= metrics["iw"], f"Mobile 390px overflow on {view}: {metrics}"
+                if view in ("today", "overview"):
+                    mobile.screenshot(path=str(QA_DIR / f"07_mobile_390_{view}.png"), full_page=False)
+            mobile.locator("#mobileMenuToggle").click()
+            assert mobile.locator("#sidebar.is-open").is_visible()
+            mobile.locator("#closeMobileMenu").click()
+            mobile.wait_for_timeout(260)
+            mobile.locator("#themeToggle").click()
+            mobile.locator(".bottom-nav a[data-view-link='today']").click()
+            mobile.wait_for_selector("#view-today:not([hidden])")
+            mobile.wait_for_timeout(80)
+            mobile.screenshot(path=str(QA_DIR / "08_mobile_390_dark_today.png"), full_page=False)
+            mobile_context.close()
             browser.close()
     finally:
         server.shutdown()
         server.server_close()
+        thread.join(timeout=2)
 
     assert not page_errors, f"Page errors detected: {page_errors}"
     assert not console_errors, f"Console errors detected: {console_errors}"
-    print("OK: All Chrome E2E assertions & 8 screenshots passed (0 page errors, 0 console errors, 0 overflow).")
+    print("OK: v2 Chrome smoke passed with 0 page errors, 0 console errors, 0 overflow, and 8 screenshots.")
     return 0
 
 

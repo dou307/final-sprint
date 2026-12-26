@@ -14,6 +14,8 @@ import sys
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
+from task_steps_public import PUBLIC_TASK_STEPS
+
 ROOT = Path(__file__).resolve().parent.parent
 DATA_DIR = ROOT / "data"
 LOCAL_DIR = ROOT / "local"
@@ -63,6 +65,7 @@ def task(
     priority: str = "core",  # must | core | flex | ddl
     tag: str | None = None,
 ) -> dict:
+    extra = PUBLIC_TASK_STEPS.get(tid, {})
     return {
         "id": tid,
         "subject": subject,
@@ -74,6 +77,9 @@ def task(
         "priority": priority,
         "tag": tag,
         "actions": actions or [],
+        "subtasks": extra.get("subtasks", []),
+        "check": extra.get("check", ""),
+        "trap": extra.get("trap", ""),
     }
 
 # ---------------------------------------------------------------------------

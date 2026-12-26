@@ -1,15 +1,15 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-26 19:53",
+  "generatedAt": "2026-12-26 22:46",
   "dateRange": {
     "start": "2026-12-27",
     "end": "2027-01-15",
     "days": 20
   },
   "strategy": {
-    "mode": "全面均衡冲满绩 · 极限拉满 (08:00-24:00)",
-    "rhythm": "上午硬核推导(CN/TOC) · 下午主线理解(CV/LDSDT) · 晚间刷题保温(OS/Python/毛概)",
-    "ldsdtNote": "大模型 LDSDT 暂留 6h 占位（01-01 2h + 01-02 4h），12-31 上午点名课对齐队友进度后可在总控台弹性增减。"
+    "mode": "08:00-24:00 均衡冲刺",
+    "rhythm": "上午 CN/TOC · 下午 CV/LDSDT · 晚间 OS/Python/毛概",
+    "ldsdtNote": "LDSDT 占位 6h（01-01 2h + 01-02 4h），12-31 课后按进度调整。"
   },
   "companion": {
     "defaultUrl": "http://127.0.0.1:8768",
@@ -26,13 +26,13 @@
       "examDate": "2027-01-08",
       "examTime": "14:00-16:00",
       "campus": "玉泉校区",
-      "format": "闭卷全主观大题（概念简答 + 公式推导 + 画图 + 手算）",
+      "format": "闭卷全主观大题（概念 + 推导 + 画图 + 计算）",
       "redlines": [
-        "结构光公式官方图纠偏：bf / (f·cotθ - x')，勿与双目图画混",
-        "张正友标定最少图像数必须写明 s.t. K > 1（4内参≥2张，5内参≥3张）",
-        "BN 初衷精准答：改变优化时的 Loss Landscape 曲面形状；BP 只算梯度不更新参数",
-        "补齐学在缺页：04a Harris 推导 57 页 + BP 计算图 + Self-Attention 与 GNN 定性关系",
-        "12-28 第 15 次复习课后第一时间核对本届最终删减考纲"
+        "结构光公式：bf / (f·cotθ - x')，勿与双目图画混",
+        "张正友标定必写 s.t. K > 1（4内参≥2张，5内参≥3张）",
+        "BN 初衷：改变 Loss Landscape；BP 只算梯度不更新参数",
+        "补齐缺页：04a Harris 57 页 + BP 计算图 + Self-Attention/GNN 关系",
+        "12-28 L15 后核对本届最终删减考纲"
       ],
       "exerciseUrl": null,
       "videos": [
@@ -145,13 +145,13 @@
       "examDate": "2027-01-09",
       "examTime": "14:00-16:00",
       "campus": "玉泉校区",
-      "format": "2023版教材全闭卷（20单选+10多选+3简答+2辨析+2论述；平时60%+期末40%）",
+      "format": "2023版全闭卷（20单选+10多选+3简答+2辨析+2论述；平60%+末40%）",
       "redlines": [
-        "辨析题首句必须明确判断对/错，严禁写「片面」（直接 0 分！）且对错均须展开 4-6 行",
-        "卷面设最低过线要求（约 40 分），冲满绩需 85+；两道论述必须均衡写满（单题隐形上限约 14）",
-        "A3 答题纸左上角必填：任课老师 + 具体上课时间（周一 6-8 节）+ 教务名单原序号（非考场签到号）",
-        "已确认第 8 章大题不考、仅考客观题；猛攻导论/1/2/3/4/6 章 + 跨章「党的建设」与「十五五」热点",
-        "严禁硬凑习思想水字数、严禁喊口号、严禁抄选择题题干"
+        "辨析首句判对/错，禁写「片面」（0分），对错均展开 4-6 行",
+        "卷面过线约 40 分，冲满绩 85+；两道论述均衡写满（单题隐形上限约 14）",
+        "A3 左上角必填：任课老师 + 周一6-8节 + 教务名单原序号（非签到号）",
+        "第 8 章仅客观题；主攻导论/1/2/3/4/6 章 + 党建 & 十五五",
+        "禁凑习思想、禁喊口号、禁抄选择题题干"
       ],
       "exerciseUrl": "https://study.zjueva.net",
       "videos": [
@@ -269,13 +269,13 @@
       "examDate": "2027-01-11",
       "examTime": "10:30-12:30",
       "campus": "玉泉校区",
-      "format": "全英文完全闭卷（80单选+20综合大题；无 A4 纸、严禁计算器；平时50%+期末50%）",
+      "format": "全英闭卷（80单选+20大题；无A4、禁计算器；平50%+末50%）",
       "redlines": [
-        "26-27 预计仍由高艺命题：不考实验代码/CLI配置，首部结构图卷面直接提供",
-        "新增必看：SDN（控制/数据分离、OpenFlow 匹配-动作）；反转回考：STP 三步选举 & 自适应树搜索",
-        "明确不考：5.6拥塞/5.7 QoS/5.8三层交换(仅懂VPN)、TCP Reno +3 MSS、BBR、QUIC/RTP、加解密底层细节",
-        "五大低分率陷阱：Nyquist vs Shannon 取小(先转dB)、Reno 超时口径、Jacobson α 乘旧 SRTT、未发满整窗不+1、IP 首部 1B/4B/8B 三单位与先签名后加密",
-        "12-29 高艺 87042 L16（SDN + 命题人总复习）务必第一时间追看"
+        "预计高艺命题：不考实验代码/CLI，首部图卷面提供",
+        "新增：SDN（控制/数据分离、OpenFlow）；回考：STP 三步选举 & 自适应树",
+        "不考：5.6拥塞/5.7 QoS/5.8三层交换(仅VPN)、Reno +3 MSS、BBR、QUIC/RTP、加密底层",
+        "五大陷阱：Nyquist/Shannon 取小(先转dB)、Reno 超时、Jacobson α×旧SRTT、未满窗不+1、IP 1B/4B/8B + 先签名后加密",
+        "12-29 追看高艺 87042 L16（SDN + 总复习）"
       ],
       "exerciseUrl": "https://dou307.github.io/cn-exercises/",
       "videos": [
@@ -379,13 +379,13 @@
       "examDate": "2027-01-12",
       "examTime": "08:00-10:00",
       "campus": "玉泉校区",
-      "format": "三班统考全英文闭卷（期末70% + 平时30%；Ch4+Ch5 占 ≥50%；不考 P/NP 复杂度大题）",
+      "format": "三班统考全英闭卷（末70%+平30%；Ch4+Ch5≥50%；不考P/NP大题）",
       "redlines": [
-        "必考 1 道英文原版教材定理原始证明（重点 Lemma 3.4.1、Thm 5.7.2、Thm 5.7.4、强版 CFL 泵引理 |vxy|≤n）",
-        "Ch5 压轴归约题禁用一句 Rice 结论：第一行先写类别结论（占 3-5 分），归约方向严禁写反，交代非法编码处理，禁写 if M not halt, reject",
-        "封闭性计数速记（并/交/补/连/星）：CFL 闭 3 项、Recursive 闭 5 项、R.E. 闭 4 项",
-        "注意教材 a^n b^n c^n 全改 d 的设计 Bug、NFA 取补须先确化为完整 DFA、无限集不可默认写可数下标",
-        "12-29 郑乾 87205 L16（20题全书闭卷模拟小测+讲评）务必追看"
+        "必考 1 道原书定理证明：Lemma 3.4.1 / Thm 5.7.2 / Thm 5.7.4 / 强版 CFL 泵 |vxy|≤n",
+        "Ch5 归约禁一句 Rice：首行写类别结论(3-5分)，方向勿反，写非法编码，禁写 if M not halt reject",
+        "封闭性计数（并/交/补/连/星）：CFL 3 项、Recursive 5 项、R.E. 4 项",
+        "避坑：教材 a^nb^nc^n 全改 d Bug、NFA 取补先确化完整 DFA、无限集勿写可数下标",
+        "12-29 追看郑乾 87205 L16（20题模考+讲评）"
       ],
       "exerciseUrl": null,
       "videos": [
@@ -522,13 +522,13 @@
       "examDate": "2027-01-12",
       "examTime": "15:30-17:30",
       "campus": "紫金港机房（跨校区！）",
-      "format": "PTA 机考合卷 120 分钟（理论 70 分截止 16:40 + 实验 30 分截止 17:30；平时50%+期末50%）",
+      "format": "PTA 机考 120m（理论70分 16:40截止 + 实验30分 17:30截止；平50%+末50%）",
       "redlines": [
-        "01-12 上午 10:00 玉泉考完 TOC 立刻转场紫金港，预留午餐 + 40min 强制午休",
-        "理论考段不可开本地 IDE；实验 3 题优先保底至少完整 AC 1 题防斩杀，写完务必点「提交本题作答」",
-        "本人 4 类高频惯性坑：禁 i++、字符串不可原地改、list.sort()/dict.update() 返回 None、print(a,b) 默认空格、ch.isdigit() 非函数",
-        "理论考 1-8 章（往年排除 2.7/6.7.2/7.3/7.4/8.3-8.5，12-29 核对 L16 最终删节表），实验只考 1-6 章",
-        "PTA 调试四招：复制样例看空格·、print(dir(str))/help()、exit(0)/exit(1) 二分排错、函数题只提交 def"
+        "01-12 10:00 玉泉 TOC 结束立刻转场紫金港，预留午餐 + 40m 午休",
+        "理论禁开本地 IDE；实验 3 题先保底 AC 1 题，写完必点「提交本题作答」",
+        "4 类惯性坑：禁 i++、str 不可变、sort()/update()→None、print 默认空格、ch.isdigit()",
+        "理论考 1-8 章（12-29 核对 L16 删节表），实验考 1-6 章",
+        "PTA 调试：复制样例看空格、print(dir())/help()、exit(0)/exit(1)、函数题只交 def"
       ],
       "exerciseUrl": "https://dou307.github.io/py-exercises/",
       "videos": [
@@ -611,13 +611,13 @@
       "examDate": "2027-01-15",
       "examTime": "10:30-12:30",
       "campus": "玉泉校区",
-      "format": "全英文半开卷（允许带 3 张双面 A4 纸；期末50%+实验30%+上机10%+平时10%）",
+      "format": "全英半开卷（3 张双面 A4；末50%+实30%+机10%+平10%）",
       "redlines": [
-        "Lab 0-6 已全交、上机考已于 12-26 上午完成；Ch5 调度与 Ch9 主存已打底，考前享 01-12 晚~01-15 早 2.5 天专属冲刺期",
-        "Monitor 与 Condition Variable 不在笔试范围；A4 必抄 Bounded Buffer / Readers-Writers 信号量解法与死锁四要素",
-        "12-24 四师实锤强化：页面置换勿漏初始填满缺页、变参两级/混合索引定位、磁盘调度(SCAN/LOOK/C-SCAN/C-LOOK)至少考一题、RAID/分区/swap",
-        "刷题精确闭环：os-exercises 浙大 251 题 100% 清零 + 王道 760 题至少推 430 道去重新题",
-        "01-14 下午务必打印出最终 3 张双面 A4 纸（≥7.5pt 三栏）并做 3-5 秒纸面检索压测！"
+        "Lab 0-6 与上机考已完成；考前享 01-12 晚~01-15 早 2.5 天专属期",
+        "不考 Monitor/CV；A4 必抄 Bounded Buffer、Readers-Writers 信号量与死锁 4 要素",
+        "12-24 强化：页面置换初始缺页、变参两级/混合 inode、磁盘四算法必考≥1题、RAID/swap",
+        "刷题闭环：浙大 251 题全清 + 王道去重新题 ≥430 道",
+        "01-14 下午双面打印 3 张 A4（≥7.5pt 三栏）并做 3-5 秒纸面检索压测"
       ],
       "exerciseUrl": "https://dou307.github.io/os-exercises/",
       "videos": [
@@ -709,10 +709,10 @@
       "examDate": "2027-01-03",
       "examTime": "23:59 截止",
       "campus": "玉泉校区（周四上午点名）",
-      "format": "无统考；C 同学负责提交期末技术报告 PDF（预留 6h 占位，12-31 课后按队友进度弹性增减）",
+      "format": "无统考；C 同学提交期末报告 PDF（预留 6h 占位，12-31 课后按进度调整）",
       "redlines": [
-        "12-31 (周四) 10:00-12:25 玉泉刚需点名课必到，当场确认 A/B 队友进度",
-        "01-03 23:59 前由 C 同学在学在浙大提交期末技术报告 PDF，目标 01-02 晚提前定稿"
+        "12-31 10:00-12:25 必到点名，确认 A/B 队友进度",
+        "01-03 23:59 截止，目标 01-02 晚定稿交学在浙大"
       ],
       "exerciseUrl": null,
       "videos": [],
@@ -733,8 +733,8 @@
       "time": "13:25",
       "subject": "mg",
       "type": "class",
-      "title": "毛概调课（平时分结算 + 期末复习课，必到！）",
-      "detail": "玉泉教四（具体教室见钉钉群），记录本学期官方主观题最终缩小范围与教务名单原序号"
+      "title": "毛概调课（必到）",
+      "detail": "玉泉教四（教室见钉钉群），记主观题范围与教务原序号"
     },
     {
       "id": "ms-py-hw10",
@@ -742,8 +742,8 @@
       "time": "23:00",
       "subject": "py",
       "type": "ddl",
-      "title": "核验提醒：Python PTA 练习 10 截止",
-      "detail": "编程 2 题已 AC、客观 9 题已交，22:30 前最后扫一眼确认无遗漏"
+      "title": "Python PTA 练习 10 截止",
+      "detail": "编程 2 题已 AC、客观 9 题已交，22:30 前复核"
     },
     {
       "id": "ms-cn-lab6",
@@ -751,8 +751,8 @@
       "time": "23:59",
       "subject": "cn",
       "type": "ddl",
-      "title": "核验提醒：计网 Lab 6 提交截止",
-      "detail": "学在浙大当前显示未交，确认已完成上传并留存提交回执"
+      "title": "计网 Lab 6 截止",
+      "detail": "确认学在浙大已上传"
     },
     {
       "id": "ms-cv-1228",
@@ -760,8 +760,8 @@
       "time": "17:50",
       "subject": "cv",
       "type": "update",
-      "title": "追更节点：CV 本届第 15 次复习课划最终考纲",
-      "detail": "课后看智云或同步字幕，钉死目标检测/分割/Self-Attention 本届边界"
+      "title": "CV L15 划考纲",
+      "detail": "核对检测/分割/Self-Attention 边界"
     },
     {
       "id": "ms-multi-1229",
@@ -769,8 +769,8 @@
       "time": "18:00",
       "subject": "toc",
       "type": "update",
-      "title": "超级追更日：高艺 CN L16 + 郑乾 TOC 20题模考 + 沈睿 Py L16 + 伍赛 OS L30",
-      "detail": "晚间花 1h 高倍速精准抓取四门课本学期最终划纲与新题"
+      "title": "四科末课追更",
+      "detail": "高艺 CN L16 / 郑乾 TOC 20题 / 沈睿 Py L16 / 伍赛 OS L30"
     },
     {
       "id": "ms-ldsdt-1231",
@@ -778,8 +778,8 @@
       "time": "10:00",
       "subject": "ldsdt",
       "type": "class",
-      "title": "大模型 LDSDT 点名课（必到 + 对齐队友进度）",
-      "detail": "10:00-12:25 刚需到课；确认 A/B 队友交付时间后，在总控台增减 6h 占位块"
+      "title": "LDSDT 点名课（必到）",
+      "detail": "10:00-12:25，对齐 A/B 进度后调 6h 占位"
     },
     {
       "id": "ms-bs-1231",
@@ -787,8 +787,8 @@
       "time": "23:59",
       "subject": "ldsdt",
       "type": "ddl",
-      "title": "核验提醒：B/S 性能对比作业截止",
-      "detail": "本地 perf-lab 已有实验归档包，22:00 前检查并上传学在浙大"
+      "title": "B/S 性能实验截止",
+      "detail": "检查本地 perf-lab 归档包并上传学在浙大"
     },
     {
       "id": "ms-ldsdt-ddl",
@@ -796,8 +796,8 @@
       "time": "23:59",
       "subject": "ldsdt",
       "type": "ddl",
-      "title": "硬 DDL：大模型期末技术报告 PDF 提交",
-      "detail": "按课程网站模板由 C 同学上传至学在浙大（计划 01-02 晚提前定稿）"
+      "title": "LDSDT 期末报告 PDF 截止",
+      "detail": "C 同学上传学在浙大（目标 01-02 晚定稿）"
     },
     {
       "id": "ms-cn-hw6",
@@ -805,8 +805,8 @@
       "time": "23:59",
       "subject": "cn",
       "type": "ddl",
-      "title": "核验提醒：计网 hw6 提交截止",
-      "detail": "确认第六次课后作业（含 Q6 8.704 kbps）已上传学在浙大"
+      "title": "计网 hw6 截止",
+      "detail": "核验 hw6（含 Q6 8.704 kbps）已上传"
     },
     {
       "id": "ms-rev-0104",
@@ -814,8 +814,8 @@
       "time": "16:00",
       "subject": "os",
       "type": "update",
-      "title": "追更节点：伍赛 OS L31 最后复习课 & 毛概陶俊怡/陈晓伟末课",
-      "detail": "元旦调休周一补周四课；更新 OS A4 V1 与毛概主观题最终范围"
+      "title": "OS L31 & 毛概末课",
+      "detail": "元旦补周四课；更新 OS A4 V1 与毛概范围"
     },
     {
       "id": "ms-exam-cv",
@@ -823,8 +823,8 @@
       "time": "14:00",
       "subject": "cv",
       "type": "exam",
-      "title": "统考 #1：计算机视觉（2.0 学分）",
-      "detail": "14:00-16:00 玉泉校区 · 闭卷全主观大题"
+      "title": "统考 #1：计算机视觉",
+      "detail": "14:00-16:00 玉泉 · 闭卷全主观"
     },
     {
       "id": "ms-exam-mg",
@@ -832,8 +832,8 @@
       "time": "14:00",
       "subject": "mg",
       "type": "exam",
-      "title": "统考 #2：毛概（3.0 学分）",
-      "detail": "14:00-16:00 玉泉校区 · 带教务原序号，辨析禁写「片面」"
+      "title": "统考 #2：毛概",
+      "detail": "14:00-16:00 玉泉 · 带原序号，辨析禁「片面」"
     },
     {
       "id": "ms-toc-hw2",
@@ -841,8 +841,8 @@
       "time": "23:59",
       "subject": "toc",
       "type": "ddl",
-      "title": "核验提醒：计算理论第二次作业 HW2 截止",
-      "detail": "本地已有 12 页排版 PDF，考完毛概后检查并上传学在浙大"
+      "title": "计算理论 HW2 截止",
+      "detail": "本地 12 页 PDF，考完毛概上传学在浙大"
     },
     {
       "id": "ms-exam-cn",
@@ -850,8 +850,8 @@
       "time": "10:30",
       "subject": "cn",
       "type": "exam",
-      "title": "统考 #3：计算机网络（4.5 学分）",
-      "detail": "10:30-12:30 玉泉校区 · 全英文闭卷（无A4、禁计算器）"
+      "title": "统考 #3：计算机网络",
+      "detail": "10:30-12:30 玉泉 · 全英闭卷无计算器"
     },
     {
       "id": "ms-exam-toc",
@@ -859,8 +859,8 @@
       "time": "08:00",
       "subject": "toc",
       "type": "exam",
-      "title": "统考 #4：计算理论（2.0 学分）",
-      "detail": "08:00-10:00 玉泉校区 · 考完立刻转场紫金港！"
+      "title": "统考 #4：计算理论",
+      "detail": "08:00-10:00 玉泉 · 考完立刻去紫金港"
     },
     {
       "id": "ms-exam-py",
@@ -868,8 +868,8 @@
       "time": "15:30",
       "subject": "py",
       "type": "exam",
-      "title": "统考 #5：Python 程序设计（3.0 学分）",
-      "detail": "15:30-17:30 紫金港机房 · PTA 理论(70min) + 实验(50min)"
+      "title": "统考 #5：Python",
+      "detail": "15:30-17:30 紫金港 · 理论70m + 实验50m"
     },
     {
       "id": "ms-exam-os",
@@ -877,8 +877,8 @@
       "time": "10:30",
       "subject": "os",
       "type": "exam",
-      "title": "统考 #6：操作系统（5.0 学分 · 收官！）",
-      "detail": "10:30-12:30 玉泉校区 · 务必带齐 3 张双面打印 A4 纸"
+      "title": "统考 #6：操作系统",
+      "detail": "10:30-12:30 玉泉 · 带 3 张双面 A4"
     },
     {
       "id": "ms-cn-proj",
@@ -886,8 +886,8 @@
       "time": "23:59",
       "subject": "cn",
       "type": "ddl",
-      "title": "考后收尾提醒：计网期末 Project 提交截止",
-      "detail": "1000字+报告、视频 demo 与源码打包；考完 OS 有 2.5 天从容核验上传"
+      "title": "计网期末 Project 截止",
+      "detail": "1000字+报告、demo 视频与源码包"
     }
   ],
   "days": [
@@ -895,8 +895,8 @@
       "date": "2026-12-27",
       "weekday": "周日",
       "phase": "黄金夯实期",
-      "theme": "全线破冰：CN Ch1-2 + 毛概调课必到 + CV 主线一开局 + OS 启动",
-      "alert": "刚需到课：下午毛概赵永帅调课（玉泉教四，平时分结算必到）；晚间核验 Python 练习 10 (23:00) & 计网 Lab 6 (23:59)。",
+      "theme": "CN Ch1-2 + 毛概必到调课 + CV 破冰 + OS Ch1-2",
+      "alert": "13:25 毛概调课必到（玉泉教四，教室见钉钉群）；晚核验 Python 练习 10 (23:00) & 计网 Lab 6 (23:59)。",
       "tasks": [
         {
           "id": "d01-cn1",
@@ -904,8 +904,8 @@
           "slot": "morning",
           "time": "08:00-09:00",
           "hours": 1.0,
-          "title": "CN 摸清考情与不考红线 + Ch1 概述速通",
-          "detail": "速读智云全 10 师考情汇总（记牢不考清单与高艺命题风向），精读 Obsidian Ch1 概述，刷 cn-exercises Ch1 重点题。",
+          "title": "CN 考情红线 + Ch1 概述",
+          "detail": "读智云考情汇总与 Obsidian Ch1；刷 cn-exercises Ch1。",
           "priority": "must",
           "tag": null,
           "actions": [
@@ -934,8 +934,8 @@
           "slot": "morning",
           "time": "09:10-12:00",
           "hours": 2.8,
-          "title": "CN Ch2 物理层深度攻坚 + 刷清 Ch2 题库",
-          "detail": "精读 Obsidian Ch2（吃透 Nyquist vs Shannon 取小 & dB 转换 31% 得分率陷阱、编码调制、PCM/T1/E1），刷通 cn-exercises Ch2。",
+          "title": "CN Ch2 物理层 + 刷清 Ch2",
+          "detail": "精读 Obsidian Ch2（Nyquist/Shannon 取小、dB 换算、编码调制、PCM/T1/E1）；刷通 Ch2。",
           "priority": "core",
           "tag": null,
           "actions": [
@@ -958,8 +958,8 @@
           "slot": "afternoon",
           "time": "13:15-16:00",
           "hours": 2.5,
-          "title": "【必到】毛概赵永帅班调课（平时分结算 + 期末复习课）",
-          "detail": "玉泉教四（按钉钉群确切教室提前到场）。现场记下：① 本学期官方主观题精确范围；② 本人教务名单原序号；③ 平时分结算确认。",
+          "title": "【必到】毛概赵永帅班调课",
+          "detail": "记主观题精确范围、本人教务名单原序号、确认平时分结算。",
           "priority": "must",
           "tag": "刚需到课",
           "actions": [
@@ -983,8 +983,8 @@
           "slot": "afternoon",
           "time": "16:20-18:10",
           "hours": 1.8,
-          "title": "CV 零基础全景破冰：看 S1 复习课 + 读速通讲义序章与边缘/Hough",
-          "detail": "1.5x 看 75059 L14 复习课 S1 建立全书地图，顺手通读《零基础因果速通讲义》序章 + 主线一第 1-3 站（连通域/卷积/Canny/Hough）。",
+          "title": "CV 破冰：S1 复习课 + 主线一 1-3 站",
+          "detail": "1.5x 看 75059 L14 S1；通读速通讲义序章 + 连通域/卷积/Canny/Hough。",
           "priority": "must",
           "tag": null,
           "actions": [
@@ -1008,8 +1008,8 @@
           "slot": "evening",
           "time": "19:00-21:00",
           "hours": 2.0,
-          "title": "OS 笔试启动：Ch1-2(+2.1) 笔记 + 双轨 36 题",
-          "detail": "按《OS 补天计划》阶段 2：速览 Obsidian Ch1-2，完成 os-exercises 浙大专区 Ch1-2(+2.1) 16 题 + 王道 Ch1-2 20 题（含 Ch1 多空 1 题）。",
+          "title": "OS Ch1-2(+2.1) 笔记 + 36 题",
+          "detail": "速览 Obsidian Ch1-2；刷浙大 Ch1-2(+2.1) 16 题 + 王道 Ch1-2 20 题（含 Ch1 多空 1）。",
           "priority": "core",
           "tag": null,
           "actions": [
@@ -1043,8 +1043,8 @@
           "slot": "evening",
           "time": "21:10-22:40",
           "hours": 1.5,
-          "title": "毛概阅卷红线吃透 + 选择题会议时间线起手",
-          "detail": "15min 读完《04 智云复习课精华整合》全部阅卷与答题红线；随后精背《01 选择题必背》导论与第 1-2 章会议著作时间线。",
+          "title": "毛概阅卷红线 + 选择题导论/1-2章",
+          "detail": "读《04 智云精华》阅卷红线；背《01 选择题必背》导论与 1-2 章会议著作线。",
           "priority": "core",
           "tag": null,
           "actions": [
@@ -1068,8 +1068,8 @@
           "slot": "evening",
           "time": "22:45-23:45",
           "hours": 0.5,
-          "title": "DDL 核验：确认 Python 练习 10 (23:00) & 计网 Lab 6 (23:59) 提交",
-          "detail": "检查 PTA 练习 10 全部 11 题已保存/AC；确认学在浙大计网 Lab 6 已上传并回查状态；睡前 20min 复盘今日错题。",
+          "title": "DDL 核验：Python 练习 10 & 计网 Lab 6",
+          "detail": "核对 PTA 练习 10 全部 11 题已保存/AC；核查学在浙大计网 Lab 6 已交。",
           "priority": "ddl",
           "tag": "DDL 核验",
           "actions": [
@@ -1086,8 +1086,8 @@
       "date": "2026-12-28",
       "weekday": "周一",
       "phase": "黄金夯实期",
-      "theme": "CN Ch3 链路层硬骨头 + CV 主线一收官 & 同步本届考纲 + OS Ch3-4 + Python 补章",
-      "alert": "追更节点：今日 16:15 CV 本届第 15 次复习课（课后第一时间核对本届最终考纲）；今日陈晓伟毛概本学期首场复习课出炉。",
+      "theme": "CN Ch3 + CV 主线一收官 & 同步考纲 + OS Ch3-4 + Py 补章",
+      "alert": "追更：16:15 CV L15 划考纲（课后同步）；陈晓伟毛概复习课上线。",
       "tasks": [
         {
           "id": "d02-cn3",
@@ -1095,8 +1095,8 @@
           "slot": "morning",
           "time": "08:00-12:00",
           "hours": 4.0,
-          "title": "CN Ch3 数据链路层全攻（含反转回考 STP & 自适应树）",
-          "detail": "精读 Obsidian Ch3：成帧、海明距离/CRC、GBN/SR 滑动窗口（双向捎带 RTT+2T_frame）、CSMA/CD、802.11 RTS/CTS 暴露站、以太网/VLAN、STP 三步选举与自适应树搜索；刷通 cn-exercises Ch3。",
+          "title": "CN Ch3 数据链路层（含 STP & 自适应树）",
+          "detail": "精读 Ch3：成帧/CRC/海明、GBN/SR(RTT+2T_frame)、CSMA/CD、802.11 RTS/CTS、VLAN、STP 三步选举、自适应树；刷通 Ch3。",
           "priority": "must",
           "tag": null,
           "actions": [
@@ -1125,8 +1125,8 @@
           "slot": "afternoon",
           "time": "13:00-17:30",
           "hours": 4.3,
-          "title": "CV 主线一收官：Harris 补缺 + SIFT + RANSAC 概率 + 金字塔融合",
-          "detail": "看 88322 L04 视频 S3 补齐学在缺页（配 04a 课件），精读速通讲义主线一第 4-6 站；动手在草稿纸完整默写 Harris 矩阵 M 推导与 RANSAC 概率公式，做完对应历年真题（对照 05 详解）。",
+          "title": "CV 主线一收官：Harris + SIFT + RANSAC + 金字塔",
+          "detail": "看 S3 配 04a 补缺；读讲义 4-6 站；默写 Harris M 推导与 RANSAC 概率公式；刷对应真题对 05 详解。",
           "priority": "must",
           "tag": null,
           "actions": [
@@ -1162,8 +1162,8 @@
           "slot": "evening",
           "time": "19:00-21:00",
           "hours": 2.0,
-          "title": "OS Ch3 进程 + Ch4 线程（59 题精确清零）",
-          "detail": "精读 Obsidian Ch3-4（五态图、fork/exec/wait 输出代码题、线程共享/私有项）；刷完 os-exercises 浙大 Ch3-4 全 34 题 + 王道 Ch3 15 题(含多空2) + Ch4 10 题。",
+          "title": "OS Ch3 进程 + Ch4 线程（59 题）",
+          "detail": "读 Ch3-4（五态、fork/exec/wait、线程共享/私有）；刷浙大 Ch3-4 全 34 题 + 王道 Ch3(15含多空2)+Ch4(10)。",
           "priority": "core",
           "tag": null,
           "actions": [
@@ -1197,8 +1197,8 @@
           "slot": "evening",
           "time": "21:10-22:40",
           "hours": 1.5,
-          "title": "Python 补齐未学章：Ch6 函数 + Ch7 文件异常 + Ch8 OOP 理论",
-          "detail": "精读 Obsidian Ch6/7/8 与《考前速查与高频易错清单》（重点：可变默认参数、文件 r/w/a/with open、try-except-else-finally、__init__/self、冒泡/选择/二分手推）。",
+          "title": "Python 补章：Ch6 函数 + Ch7 文件异常 + Ch8 OOP",
+          "detail": "读 Ch6-8 与易错清单：可变默认参数、r/w/a/with open、try-except-else-finally、__init__/self、冒泡/选择/二分。",
           "priority": "core",
           "tag": null,
           "actions": [
@@ -1234,8 +1234,8 @@
           "slot": "evening",
           "time": "22:45-23:55",
           "hours": 1.1,
-          "title": "追更双检：CV 12-28 L15 本届最终划纲 + 毛概 01 选择题（3-4章）",
-          "detail": "30min 查看 CV 本届第 15 次复习课智云回放/字幕确认目标检测与分割是否保留；40min 背诵毛概《01 选择题必背》第 3-4 章。",
+          "title": "追更 CV L15 考纲 + 毛概选择 3-4 章",
+          "detail": "30m 看 CV L15 确认检测/分割边界；40m 背《01 选择题必背》3-4 章。",
           "priority": "core",
           "tag": "追更节点",
           "actions": [
@@ -1265,8 +1265,8 @@
       "date": "2026-12-29",
       "weekday": "周二",
       "phase": "黄金夯实期",
-      "theme": "CN Ch4 网络层大头 + CV 主线二三维几何 + 超级追更日（四科末次复习课）",
-      "alert": "超级追更日：高艺 CN L16 (SDN+总复习)、郑乾 TOC L16 (20题模考)、沈睿 Py L16 (删节表)、伍赛 OS L30 均于今日上课，晚间集中高效收割！",
+      "theme": "CN Ch4 + CV 主线二三维几何 + 四科末课追更",
+      "alert": "追更日：高艺 CN L16 (SDN)、郑乾 TOC L16 (20题)、沈睿 Py L16 (删节表)、伍赛 OS L30。",
       "tasks": [
         {
           "id": "d03-cn4",
@@ -1274,8 +1274,8 @@
           "slot": "morning",
           "time": "08:00-12:00",
           "hours": 4.0,
-          "title": "CN Ch4 网络层全面攻坚（跳过 5.6/5.7/5.8 省大把时间）",
-          "detail": "精读 Obsidian Ch4：CIDR/VLSM 聚合、最长前缀匹配、IPv4 首部三单位(1B/4B/8B)与分片、NAT/NAPT(Identification 不变)、ICMP、DV/RIP、LS/OSPF、BGP 热土豆、RPF、IPv6；刷通 cn-exercises Ch4。",
+          "title": "CN Ch4 网络层（跳过 5.6/5.7/5.8）",
+          "detail": "精读 Ch4：CIDR/VLSM、最长前缀、IPv4 1B/4B/8B 分片、NAT、ICMP、RIP/OSPF/BGP 热土豆、RPF、IPv6；刷通 Ch4。",
           "priority": "must",
           "tag": null,
           "actions": [
@@ -1298,8 +1298,8 @@
           "slot": "afternoon",
           "time": "13:00-17:30",
           "hours": 4.3,
-          "title": "CV 主线二彻底打穿：几何成像 + 张正友标定 + 双目/结构光/ICP",
-          "detail": "精读速通讲义主线二；手画练熟 4 张必考标准图（光圈景深、FOV、双目三角/Common FOV、结构光 bf/(f cot θ - x') 辅助线证法），练齐次投影矩阵与张正友 s.t. K>1 论证；卡壳处空降 A4/A5/A6 视频。",
+          "title": "CV 主线二：成像几何 + 张正友 + 双目/结构光/ICP",
+          "detail": "读主线二；手画 4 图（景深、FOV、双目/Common FOV、结构光 bf/(f cot θ - x')）；练齐次投影与 s.t. K>1；看 A4/A6 补难点。",
           "priority": "must",
           "tag": null,
           "actions": [
@@ -1336,7 +1336,7 @@
           "time": "18:50-21:00",
           "hours": 2.1,
           "title": "OS Ch5 复盘 + Ch6-7 信号量 + Ch8 死锁（60 题）",
-          "detail": "精读 Obsidian Ch6-8（跳过 Monitor/CV！吃透 Bounded Buffer / Readers-Writers 信号量模板与银行家算法）；刷 os-exercises 浙大 Ch5 15题 + Ch6-8 15题 + 王道 Ch5/6-7/8 各 10 题（含 Ch5 多空 1）。",
+          "detail": "读 Ch6-8（跳 Monitor/CV；背 Bounded Buffer/R-W 模板与银行家）；刷浙大 Ch5(15)+Ch6-8(15) + 王道 Ch5/6-7/8 各 10（含 Ch5 多空 1）。",
           "priority": "core",
           "tag": null,
           "actions": [
@@ -1376,8 +1376,8 @@
           "slot": "evening",
           "time": "21:10-22:45",
           "hours": 1.6,
-          "title": "Python 沈睿历年阶段测四全通（42 理论 + 5 编程）",
-          "detail": "在 py-exercises 刷完沈睿历年阶段测四·理论 42 题（含 5 道 8/9 选 3）与实验 5 题（重点：统计选课人数两届连考），核对 12-29 沈睿 L16 删节表。",
+          "title": "Python 沈睿阶段测四（42 理论 + 5 实验）",
+          "detail": "刷阶段测四理论 42 题（含 5 道 8/9 选 3）与实验 5 题（统计选课人数两届连考）；核对 L16 删节表。",
           "priority": "core",
           "tag": null,
           "actions": [
@@ -1405,8 +1405,8 @@
           "slot": "evening",
           "time": "22:50-24:00",
           "hours": 1.1,
-          "title": "追更收割：高艺 CN L16 (SDN+划纲) & 伍赛 OS L30 重点记录",
-          "detail": "2x 速览高艺 87042 L16（重点记录 SDN 考法与命题人最后口头提示）及伍赛 OS L30 复习重点；郑乾 TOC L16 20 题留作 01-05 专项模考。",
+          "title": "追更：高艺 CN L16 (SDN) & 伍赛 OS L30",
+          "detail": "2x 速览高艺 87042 L16（记 SDN 考法与划纲）与伍赛 OS L30 重点。",
           "priority": "must",
           "tag": "追更节点",
           "actions": [
@@ -1430,7 +1430,7 @@
       "date": "2026-12-30",
       "weekday": "周三",
       "phase": "黄金夯实期",
-      "theme": "CN Ch5 传输层核心 + CV 主线三 & PCA + OS Ch9-10 虚存 + 毛概肖1000刷题",
+      "theme": "CN Ch5 传输层 + CV 光流/分割/PCA + OS Ch9-10 + 毛概肖1000",
       "alert": null,
       "tasks": [
         {
@@ -1439,8 +1439,8 @@
           "slot": "morning",
           "time": "08:00-12:00",
           "hours": 4.0,
-          "title": "CN Ch5 传输层全透（TCP 三握四挥/RTT/拥塞控制，排除 +3 MSS 与 BBR）",
-          "detail": "精读 Obsidian Ch5：UDP 伪首部、TCP 首部与 11 状态、韩劲松 seq/ack 口诀「零变新、非零加一、加一不变」、Jacobson α 乘旧 SRTT 陷阱、未发满整窗不+1 陷阱、Reno 锯齿大题与 Nagle/SWS；刷通 cn-exercises Ch5。",
+          "title": "CN Ch5 传输层（跳过 +3 MSS 与 BBR）",
+          "detail": "精读 Ch5：UDP 伪首部、TCP 11 状态、seq/ack 口诀、Jacobson α×旧SRTT、未满窗不+1、Reno 锯齿、Nagle/SWS；刷通 Ch5。",
           "priority": "must",
           "tag": null,
           "actions": [
@@ -1463,8 +1463,8 @@
           "slot": "afternoon",
           "time": "13:00-17:30",
           "hours": 4.3,
-          "title": "CV 主线三（光流 + 分割）+ 主线四前半（PCA 推导 / Eigenface / BoW）",
-          "detail": "精读速通讲义主线三与主线四第 1-2 站；看 88322 L09 A7（光流与理发店错觉）+ 夏班 S7（K-means 前中后/Mean Shift/Graph Cuts）；亲手推导一遍 PCA Var(z1)=a^T S a 区分随机变量分量，刷对应真题。",
+          "title": "CV 主线三（光流/分割）+ PCA/Eigenface/BoW",
+          "detail": "读主线三及主线四 1-2 站；看 A7 光流 + S7 分割；手推 PCA Var(z1)=a^T S a；刷对应真题。",
           "priority": "must",
           "tag": null,
           "actions": [
@@ -1500,8 +1500,8 @@
           "slot": "evening",
           "time": "19:00-21:15",
           "hours": 2.2,
-          "title": "OS Ch9 复盘 + Ch10 虚拟内存（60 题；盯紧初始填满缺页与 COW）",
-          "detail": "精读 Obsidian Ch10（吃透页面置换勿漏初始填满缺页、COW 双口径、Belady 异常、工作集与抖动）；刷 os-exercises 浙大 Ch9 全 20 题 + Ch10 10 题 + 王道 Ch9(15含多空1) + Ch10(15)。",
+          "title": "OS Ch9 复盘 + Ch10 虚存（60 题）",
+          "detail": "读 Ch10（初始填满缺页、COW 双口径、Belady、抖动）；刷浙大 Ch9(20)+Ch10(10) + 王道 Ch9(15含多空1)+Ch10(15)。",
           "priority": "core",
           "tag": null,
           "actions": [
@@ -1535,8 +1535,8 @@
           "slot": "evening",
           "time": "21:25-23:55",
           "hours": 2.4,
-          "title": "毛概选择题 5-8 章背完 + 校内刷题器刷肖 1000 毛概 1-150 题",
-          "detail": "精背《01 选择题必背》第 5-8 章 + 庞虎词根秒杀诀 + 10 大隐蔽坑；随后打开 study.zjueva.net 刷肖 1000 毛概部分前 150 题（只做毛概，不做习概）。",
+          "title": "毛概选择 5-8 章 + 肖 1000 毛概 1-150 题",
+          "detail": "背《01 选择题必背》5-8 章、词根诀与 10 大坑；study.zjueva.net 刷肖 1000 毛概 1-150 题。",
           "priority": "core",
           "tag": null,
           "actions": [
@@ -1559,8 +1559,8 @@
       "date": "2026-12-31",
       "weekday": "周四",
       "phase": "黄金夯实期",
-      "theme": "大模型刚需点名课 + TOC Ch1-2 正则语言全穿 + OS Ch11/13 + Python 错题",
-      "alert": "刚需到课：10:00-12:25 大模型 LDSDT 点名课（确认 A/B 队友进度，动态调整 6h 占位）；23:59 核验提交 B/S 性能对比作业！",
+      "theme": "LDSDT 点名课 + TOC Ch1-2 + OS Ch11/13 + Python 错题",
+      "alert": "10:00-12:25 LDSDT 必到点名（对齐队友后调 6h 占位）；23:59 B/S 性能实验截止。",
       "tasks": [
         {
           "id": "d05-toc0",
@@ -1568,8 +1568,8 @@
           "slot": "morning",
           "time": "08:00-09:40",
           "hours": 1.6,
-          "title": "TOC 考纲摸底 + Ch1 集合/关系/可数性速通",
-          "detail": "速览《期末考点与题型速查手册》四师红线与勘误红榜，精读 Obsidian TOC Ch1（可数/不可数对角线、等价关系、闭包），做完 26-27 郑乾 Quiz 1 前半基础题。",
+          "title": "TOC 考纲红线 + Ch1 集合/关系/可数性",
+          "detail": "读速查手册红线与勘误榜；读 Obsidian Ch1（对角线/等价关系/闭包）；刷郑乾 Quiz1 基础题。",
           "priority": "core",
           "tag": null,
           "actions": [
@@ -1599,8 +1599,8 @@
           "slot": "morning",
           "time": "09:50-12:30",
           "hours": 2.5,
-          "title": "【必到】大模型 LDSDT 点名课 + 与队友 A/B 对齐期末报告素材",
-          "detail": "按时签到不漏点名；课间确认 A/B 队友最终代码/实验日志交付时间，确认 01-01/01-02 预留的 6h 占位是否需要加减（可直接在总控台增删任务）。",
+          "title": "【必到】LDSDT 点名课 + 对齐队友进度",
+          "detail": "签到；确认 A/B 队友代码与实验日志交付时间，决定 01-01/01-02 的 6h 占位增减。",
           "priority": "must",
           "tag": "刚需到课",
           "actions": [
@@ -1618,8 +1618,8 @@
           "slot": "afternoon",
           "time": "13:15-17:30",
           "hours": 4.2,
-          "title": "TOC Ch2 有限自动机与正则语言彻底打穿",
-          "detail": "精读 Obsidian TOC Ch2（DFA/NFA 子集构造含空集死态、最小化 Myhill-Nerode、RE 互转、正则泵引理与封闭性陷阱）；刷《专题_正则语言判断与证明题集》高频题 + 看金小刚 L08 期中卷诊断（xwx^R / a^mb^n 等 6 陷阱）。",
+          "title": "TOC Ch2 自动机与正则语言",
+          "detail": "读 Ch2（子集构造含空集死态、Myhill-Nerode、RE 互转、正则泵引理、封闭性）；刷正则专题题集 + 看金小刚 L08 6 陷阱。",
           "priority": "must",
           "tag": null,
           "actions": [
@@ -1655,8 +1655,8 @@
           "slot": "evening",
           "time": "19:00-20:45",
           "hours": 1.7,
-          "title": "OS Ch11 磁盘调度(必考!) + Ch13 文件接口（40 题）",
-          "detail": "精读 Obsidian Ch11（重点吃透 SCAN/LOOK/C-SCAN/C-LOOK 端点与单双向服务、多盘面、RAID 0-6/swap）+ Ch13；刷浙大 Ch11(5)+Ch13(10)+Ch14(10) 与王道 Ch11(10)+Ch13(5)。",
+          "title": "OS Ch11 磁盘调度(必考) + Ch13 文件接口（40 题）",
+          "detail": "读 Ch11（SCAN/LOOK/C-SCAN/C-LOOK、多盘面、RAID 0-6/swap）+ Ch13；刷浙大 Ch11(5)+Ch13(10)+Ch14(10) 与王道 Ch11(10)+Ch13(5)。",
           "priority": "core",
           "tag": null,
           "actions": [
@@ -1690,8 +1690,8 @@
           "slot": "evening",
           "time": "20:55-22:50",
           "hours": 1.9,
-          "title": "Python 历史错题清零 + 23-24 理论卷 & 平行班理论题库",
-          "detail": "清空 py-exercises 本人历史错题（盯紧 7 道扣分惯性坑），刷完 23-24 理论期末卷 (20题) 与 25-26 平行班理论题库。",
+          "title": "Python 错题清零 + 23-24 理论卷 & 平行班题库",
+          "detail": "清本人历史错题（7 处惯性坑）；刷 23-24 理论卷(20题)与 25-26 平行班题库。",
           "priority": "core",
           "tag": null,
           "actions": [
@@ -1718,8 +1718,8 @@
           "slot": "evening",
           "time": "22:55-23:45",
           "hours": 0.5,
-          "title": "DDL 核验：检查并上传 B/S 性能对比作业（23:59 截止）",
-          "detail": "打开 perf-lab 核查实验 zip 与报告完整性，上传学在浙大并确认状态变为「已交」。",
+          "title": "DDL 核验：B/S 性能对比作业（23:59 截止）",
+          "detail": "核查 perf-lab 归档包与报告并上传学在浙大，确认「已交」。",
           "priority": "ddl",
           "tag": "DDL 核验",
           "actions": [
@@ -1737,8 +1737,8 @@
       "date": "2027-01-01",
       "weekday": "周五",
       "phase": "黄金夯实期",
-      "theme": "元旦全天攻坚：CN Ch6-7 & SDN 收尾 + CV 深度/BP/Attention + LDSDT 2h + OS 全书首轮收官",
-      "alert": "元旦全天无课（净冲刺 12.5h+）：今日完成 CN 全 7 章+SDN、CV 全 4 条主线、OS 全 15 章首轮覆盖三连里程碑！",
+      "theme": "CN Ch6-7/SDN 收尾 + CV 深度/BP/Attention + LDSDT 2h + OS 全书首轮",
+      "alert": null,
       "tasks": [
         {
           "id": "d06-cn67",
@@ -1746,8 +1746,8 @@
           "slot": "morning",
           "time": "08:00-12:00",
           "hours": 4.0,
-          "title": "CN Ch6 应用层 + Ch7 网络安全（必考8-10分）+ SDN 专题全清",
-          "detail": "精读 Obsidian Ch6（DNS 迭代/递归、HTTP 持续/流水线、SMTP/POP3、Base64 STF5）与 Ch7 + 韩劲松第 8 章 50 页实拍（RSA p=17,q=11 手算、先私钥签名再公钥加密、PKI/TLS/IPsec 概念）+ SDN；刷通 cn-exercises Ch6 & Ch7。",
+          "title": "CN Ch6 应用层 + Ch7 安全 + SDN",
+          "detail": "读 Ch6（DNS/HTTP/SMTP/Base64）+ Ch7 + 韩劲松 50 页（RSA p=17,q=11、先签名后加密、PKI/TLS/IPsec）+ SDN；刷通 Ch6 & Ch7。",
           "priority": "must",
           "tag": null,
           "actions": [
@@ -1787,8 +1787,8 @@
           "slot": "afternoon",
           "time": "13:00-16:00",
           "hours": 3.0,
-          "title": "CV 主线四收官：全局卷积 Softmax + BP 手算 + CNN 参数 + Training Tips & Self-Attention",
-          "detail": "看 S6（75059 L09 BP 官方两题手算，亲手算完！）+ S4/S5（75059 L16 Self-Attention/GNN + BN 改 Loss Landscape/Momentum），读完速通讲义主线四第 3-4 站，练熟 CNN 权重 vs 连接数手算。",
+          "title": "CV 主线四收官：BP 手算 + CNN 参数 + Training Tips + Self-Attention",
+          "detail": "看 S6 手算 BP 两原题；看 S4/S5（Attention/GNN、BN Loss Landscape、Momentum）；读讲义 3-4 站，手算 CNN 权重与连接数。",
           "priority": "must",
           "tag": null,
           "actions": [
@@ -1818,8 +1818,8 @@
           "slot": "afternoon",
           "time": "16:10-18:10",
           "hours": 2.0,
-          "title": "【弹性占位 2/6h】大模型 LDSDT 期末技术报告骨架与数据汇集",
-          "detail": "按课程网站模板搭好技术报告结构，整合 A/B 队友会话记录与实验指标图表；若 12-31 确认工作量变化可随时调增/缩短。",
+          "title": "【占位 2/6h】LDSDT 报告骨架与数据汇集",
+          "detail": "按模板搭报告结构，汇总 A/B 队友日志与图表。",
           "priority": "flex",
           "tag": "弹性占位",
           "actions": [
@@ -1837,8 +1837,8 @@
           "slot": "evening",
           "time": "19:00-21:30",
           "hours": 2.5,
-          "title": "OS Ch14 变参两级索引 + Ch15 (ext2/VFS) + Ch12 I/O（60 题 · 全书首轮覆盖！）",
-          "detail": "精读 Obsidian Ch14/15/12（伍赛重点：两级/混合索引变参块大小算最大文件与访盘 I/O）；刷浙大 Ch14余4 + Ch15(3) + Ch12(2) + Ch6-8续21 = 30 题 + 王道 Ch14(15)+Ch12(15)。",
+          "title": "OS Ch14 变参 inode + Ch15 + Ch12 I/O（60 题）",
+          "detail": "读 Ch14/15/12（变参两级/混合索引算最大文件与 I/O）；刷浙大 Ch14(4)+Ch15(3)+Ch12(2)+Ch6-8(21)=30 + 王道 Ch14(15)+Ch12(15)。",
           "priority": "must",
           "tag": null,
           "actions": [
@@ -1878,8 +1878,8 @@
           "slot": "evening",
           "time": "21:40-23:45",
           "hours": 2.0,
-          "title": "CV 推导总验收：看 S2 期末答疑 + 刷 2017/2019 早年真题",
-          "detail": "看 75059 L16 S2 期末答疑（79:00-106:00，核对全部必考推导细节），动手做 2017-2019 早年真题并对照 05 详解逐题纠偏。",
+          "title": "CV 推导验收：S2 答疑 + 2017/2019 真题",
+          "detail": "看 S2（79:00-106:00）核对推导；做 2017-2019 真题对 05 详解。",
           "priority": "core",
           "tag": null,
           "actions": [
@@ -1909,8 +1909,8 @@
       "date": "2027-01-02",
       "weekday": "周六",
       "phase": "黄金夯实期",
-      "theme": "TOC Ch3 CFG/PDA/强版泵引理 + LDSDT 报告定稿 (4/6h) + OS 浙大203题清零 + 毛概肖1000完结",
-      "alert": "目标提前交稿：今日下午用 4h 占位完成大模型 LDSDT 期末技术报告定稿导出 PDF，彻底甩掉非统考负担！",
+      "theme": "TOC Ch3 + LDSDT 报告定稿 (6/6h) + OS 浙大203题清零 + 毛概肖1000收尾",
+      "alert": null,
       "tasks": [
         {
           "id": "d07-toc3",
@@ -1918,8 +1918,8 @@
           "slot": "morning",
           "time": "08:00-12:00",
           "hours": 4.0,
-          "title": "TOC Ch3 上下文无关语言 + PDA + 强版 CFL 泵引理 (|vxy|≤n)",
-          "detail": "精读 Obsidian TOC Ch3 + 顾实 Ch3 补页（看 87047 L11 03:40-14:48 强版泵引理）；吃透原书必考证明 Lemma 3.4.1 (CFG↔PDA)；刷 26-27 郑乾 Quiz 1-2 (40题) 中全部 Ch1-Ch3 题与 24-25 郑乾 Quiz 2 6 道高难计数陷阱。",
+          "title": "TOC Ch3 CFL + PDA + 强版泵引理 (|vxy|≤n)",
+          "detail": "读 Ch3 + 顾实补页（看 L11 03:40-14:48）；背 Lemma 3.4.1 (CFG↔PDA)；刷郑乾 40 题 Ch1-3 与 24-25 Quiz2 6 题。",
           "priority": "must",
           "tag": null,
           "actions": [
@@ -1955,8 +1955,8 @@
           "slot": "afternoon",
           "time": "13:00-17:00",
           "hours": 4.0,
-          "title": "【弹性占位 6/6h】大模型 LDSDT 期末技术报告撰稿定稿 & 导出 PDF",
-          "detail": "完成全文撰稿、实验结果分析表、排版校对并导出最终 PDF；检查无误后可直接提前上传学在浙大（原 DDL 01-03 23:59）。",
+          "title": "【占位 6/6h】LDSDT 报告定稿导出 PDF",
+          "detail": "完成撰稿、结果表、校对并导出 PDF；交 C 同学核验上传（DDL 01-03 23:59）。",
           "priority": "flex",
           "tag": "弹性占位",
           "actions": [
@@ -1974,8 +1974,8 @@
           "slot": "evening",
           "time": "18:50-21:20",
           "hours": 2.5,
-          "title": "OS 浙大作业小测 203 题精确清零！+ 王道 22 题 + 精看 23-24 回忆卷",
-          "detail": "清完浙大专区剩余 38 题（Ch1-2 余10 + Ch5 余10 + Ch6-8 余7 + Ch10 余11 → 203 题 100% 闭环！）+ 王道核心章新题 22 题；精看 23-24 回忆卷 7 图 PDF。",
+          "title": "OS 浙大 203 题清零 + 王道 22 题 + 23-24 卷",
+          "detail": "清浙大余 38 题（Ch1-2 10 + Ch5 10 + Ch6-8 7 + Ch10 11）+ 王道新题 22 题；精读 23-24 7 图卷。",
           "priority": "must",
           "tag": null,
           "actions": [
@@ -1998,8 +1998,8 @@
           "slot": "evening",
           "time": "21:30-23:55",
           "hours": 2.4,
-          "title": "毛概肖 1000 151-300 题清零 + 精背第 2/3 章简答与辨析 1-12",
-          "detail": "在 study.zjueva.net 刷完肖 1000 毛概后 150 题（整理错题陷阱）；开始精背《02 主观题高频必背》第 2、3 章高频简答与前 12 道辨析标准答案。",
+          "title": "毛概肖 1000 151-300 题 + 第 2/3 章简答与辨析 1-12",
+          "detail": "刷完肖 1000 毛概 151-300 题；背《02 主观题必背》第 2-3 章简答与辨析 1-12。",
           "priority": "core",
           "tag": null,
           "actions": [
@@ -2022,8 +2022,8 @@
       "date": "2027-01-03",
       "weekday": "周日",
       "phase": "黄金夯实期",
-      "theme": "CN LKJ100 全清 + TOC Ch4 图灵机与原始递归 + OS A4 初稿 V1 + Python 编程专题",
-      "alert": "硬 DDL 核验（23:59）：大模型 LDSDT 期末技术报告 PDF + 计网 hw6 均于今晚截止，21:30 前务必完成学在浙大上传回查！",
+      "theme": "CN LKJ100 + TOC Ch4 + OS A4 V1 + Py 编程专题",
+      "alert": "23:59 硬 DDL：LDSDT 期末报告 PDF & 计网 hw6（21:30 前上传复查）。",
       "tasks": [
         {
           "id": "d08-cn-lkj",
@@ -2031,8 +2031,8 @@
           "slot": "morning",
           "time": "08:00-12:00",
           "hours": 4.0,
-          "title": "CN 核心题库突破：LKJ 核心英文百题 (100 题) 100% 刷通！",
-          "detail": "在 cn-exercises 直刷 LKJ 核心英文百题全 100 题，卡壳题立即对照 TH讠NK 162 处批注解析 PDF，并记下陌生英文网络术语；顺手核对韩劲松班 hw6。",
+          "title": "CN LKJ 核心英文百题 (100 题) 全通",
+          "detail": "刷 cn-exercises LKJ100，卡题对 TH讠NK 162 批注 PDF 记术语；核对韩劲松班 hw6。",
           "priority": "must",
           "tag": null,
           "actions": [
@@ -2061,8 +2061,8 @@
           "slot": "afternoon",
           "time": "13:00-17:30",
           "hours": 4.3,
-          "title": "TOC Ch4 图灵机 + UTM 三带编码 + 原始递归 / μ-递归全透",
-          "detail": "精读 Obsidian TOC Ch4 + 顾实 Ch4 补全课件；看金小刚 65571 L15（UTM 二进制最小四码字 + 三带 U' 运行），掌握格局三大规范、宏子机器组合、教材 a^nb^nc^n Bug 与原始递归 vs μ-递归对角线证法。",
+          "title": "TOC Ch4 图灵机 + UTM + 原始/μ-递归",
+          "detail": "读 Ch4 + 顾实补全；看金小刚 L15（UTM 四码字+三带 U'）；练格局规范、宏组合、a^nb^nc^n Bug、递归对角线。",
           "priority": "must",
           "tag": null,
           "actions": [
@@ -2098,8 +2098,8 @@
           "slot": "evening",
           "time": "19:00-21:15",
           "hours": 2.2,
-          "title": "OS 定制 3 张双面 A4 初稿 (V1) + 44 题",
-          "detail": "以 THiNK 可编辑 Word（对照 NoughtQ PDF）搭出 6 面 A4 初稿 V1（必抄 Bounded Buffer/R-W 信号量、死锁四要素、磁盘四算法、变参 inode，留 1/3 空白给错题）；刷浙大历年综合前 6 题 + 王道薄弱章 38 题。",
+          "title": "OS 3 张双面 A4 初稿 V1 + 44 题",
+          "detail": "用 THiNK Word 对照 NoughtQ 搭 6 面 V1（留 1/3 空白给错题）；刷浙大历年综合前 6 题 + 王道薄弱章 38 题。",
           "priority": "core",
           "tag": null,
           "actions": [
@@ -2128,8 +2128,8 @@
           "slot": "evening",
           "time": "21:25-23:15",
           "hours": 1.8,
-          "title": "Python 实验 30 分编程专项：历年实验真题 + 高频四类模板默写",
-          "detail": "对照《期末 30 分编程题高频套路与模板速查》，在 py-exercises 刷完历年实验真题 + 精选改编题 + 浙大版高频（求和/字符串清洗/字典统计/多关键字排序）。",
+          "title": "Python 30 分编程专题：历年实验真题 + 四类模板",
+          "detail": "对照高频模板速查，刷历年实验真题与浙大版高频（求和/清洗/字典统计/多键排序）。",
           "priority": "core",
           "tag": null,
           "actions": [
@@ -2157,8 +2157,8 @@
           "slot": "evening",
           "time": "23:20-23:50",
           "hours": 0.4,
-          "title": "DDL 终检：确认 LDSDT 期末技术报告 & CN hw6 均已提交",
-          "detail": "登录学在浙大核查两项 23:59 截止作业均为「已交」且附件无损坏。",
+          "title": "DDL 终检：LDSDT 报告 & CN hw6",
+          "detail": "核查学在浙大两项状态「已交」且附件完整。",
           "priority": "ddl",
           "tag": "DDL 核验",
           "actions": [
@@ -2182,8 +2182,8 @@
       "date": "2027-01-04",
       "weekday": "周一",
       "phase": "黄金夯实期",
-      "theme": "TOC Ch5 不可判定性与归约压轴 + CV 2021-2023 真题 + 伍赛/毛概末课追更",
-      "alert": "元旦调休周一补周四课：下午伍赛 OS L31 最后复习课 & 毛概陈晓伟/陶俊怡最后复习课，晚间同步最终范围并更新 OS A4 V1！",
+      "theme": "TOC Ch5 归约 + CV 20-23 真题 + OS L31 & 毛概末课",
+      "alert": "补周四课：下午追更伍赛 OS L31 & 毛概陶俊怡/陈晓伟末课。",
       "tasks": [
         {
           "id": "d09-toc5",
@@ -2191,8 +2191,8 @@
           "slot": "morning",
           "time": "08:00-12:00",
           "hours": 4.0,
-          "title": "TOC Ch5 不可判定性与归约压轴（禁用一句 Rice，吃透五要素！）",
-          "detail": "精读 Obsidian TOC Ch5 + 顾实 Ch5 补全课件；看郑乾 87205 L15（归约压轴与 R/RE/非RE 分类直觉）+ 金小刚 65571 L16（归约方向铁律 + Rice M_e/M*/M** 通用证法）；死磕 COMP481 官方详解前半。",
+          "title": "TOC Ch5 不可判定性与归约（禁一句 Rice）",
+          "detail": "读 Ch5 + 顾实补全；看郑乾 L15 + 金小刚 L16（归约方向、Rice M_e/M*/M** 证法）；刷 COMP481 前半。",
           "priority": "must",
           "tag": null,
           "actions": [
@@ -2228,8 +2228,8 @@
           "slot": "afternoon",
           "time": "13:00-16:30",
           "hours": 3.5,
-          "title": "CV 真题实战：闭卷手写 2020-2023 三场历年回忆卷",
-          "detail": "合上讲义，按题干手写推导、画图、BP 计算图与 CNN 参数算题（覆盖 2020-2023 三场），逐题对照《05 历年真题逐题满分详解》用红笔标出漏分点。",
+          "title": "CV 闭卷手写 2020-2023 三场真题",
+          "detail": "闭卷手写推导/画图/BP/CNN 算题，逐题对 05 详解红笔纠偏。",
           "priority": "must",
           "tag": null,
           "actions": [
@@ -2253,8 +2253,8 @@
           "slot": "afternoon",
           "time": "16:40-18:10",
           "hours": 1.5,
-          "title": "OS 追看伍赛 L31 最后复习课 + 更新 A4 V1",
-          "detail": "课后 1.5x 速看伍赛 L31 最后复习课（确认全部考点删减与大题提示），立刻将新重点补入 A4 初稿 V1。",
+          "title": "追更伍赛 OS L31 + 更新 A4 V1",
+          "detail": "1.5x 看伍赛 L31 确认考点删减与大题提示，补入 A4 V1。",
           "priority": "core",
           "tag": "追更节点",
           "actions": [
@@ -2278,8 +2278,8 @@
           "slot": "evening",
           "time": "19:00-20:45",
           "hours": 1.7,
-          "title": "OS 历年综合后 6 题清零 (12/12) + 王道查漏 35 题",
-          "detail": "至此阶段 2 全部完成：浙大作业/小测/综合 215 题清零（仅留 24-25 整卷 36 题待 01-12 晚盲考），王道 245 道新题达成！",
+          "title": "OS 历年综合后 6 题 (12/12) + 王道 35 题",
+          "detail": "清完浙大综合后 6 题（215 题清零，留 24-25 整卷 36 题待盲考）+ 王道 35 题（累计 245）。",
           "priority": "core",
           "tag": null,
           "actions": [
@@ -2301,8 +2301,8 @@
           "slot": "evening",
           "time": "21:00-23:50",
           "hours": 2.8,
-          "title": "毛概同步 01-04 末课最终范围 + 精背导论/1/4/6章简答与辨析 13-23",
-          "detail": "15min 核对陶俊怡/陈晓伟 01-04 末课最终主观题章节范围；精背《02 主观题高频必背》导论、第 1/4/6 章核心简答与第 13-23 道高危辨析（含 5 道智云全员翻车辨析！）。",
+          "title": "毛概同步末课范围 + 导论/1/4/6章简答与辨析 13-23",
+          "detail": "15m 核对 01-04 末课范围；背导论/1/4/6 章简答与辨析 13-23（含 5 道高危翻车题）。",
           "priority": "must",
           "tag": null,
           "actions": [
@@ -2326,8 +2326,8 @@
       "date": "2027-01-05",
       "weekday": "周二",
       "phase": "黄金夯实期",
-      "theme": "CN 许海涛/陆魁军题库全清 + TOC COMP481 收官 & 郑乾20题模考 + Python 首次全真模考",
-      "alert": "黄金夯实期最后一天！今日完成 CN 全题库收官、TOC 65页精华+郑乾20题模考、Python 全真模考，明日起转入「考前双科封顶决战期」！",
+      "theme": "CN 平行班题库 + TOC COMP481 & 郑乾20题 + Py 首次全真模考",
+      "alert": null,
       "tasks": [
         {
           "id": "d10-cn-zju",
@@ -2335,8 +2335,8 @@
           "slot": "morning",
           "time": "08:00-12:00",
           "hours": 4.0,
-          "title": "CN 浙大平行班作业小测全清（xht-quiz 20 + xht-hw 70 + lkj-hw 24）",
-          "detail": "在 cn-exercises 刷完许海涛小测/作业与陆魁军 22fall 大题（含 7 连十六进制抓包单选），快速过一遍韩劲松本班 hw1-6 53 题，确保 CN 879 题库核心全通！",
+          "title": "CN 平行班作业小测全清（114 题 + hw1-6）",
+          "detail": "刷 xht-quiz(20) + xht-hw(70) + lkj-hw(24，含 7 连十六进制抓包)；过韩劲松 hw1-6 53 题。",
           "priority": "must",
           "tag": null,
           "actions": [
@@ -2363,8 +2363,8 @@
           "slot": "afternoon",
           "time": "13:00-17:30",
           "hours": 4.3,
-          "title": "TOC 全面合拢：COMP481 后半 + 65页名师合集 + 追看 12-29 郑乾 20 题闭卷模考",
-          "detail": "清完 COMP481 官方详解后半，快刷《全校名师期末复习要点与刷题精华合集》65 页并吃透 8 个原书必考定理证明骨架；空降看 12-29 郑乾 L16（20 题全书闭卷模拟小测 + 讲评）。",
+          "title": "TOC COMP481 后半 + 65 页精华 + 郑乾 20 题模考",
+          "detail": "清 COMP481 后半；过 65 页名师合集与 8 个原书证明骨架；看 12-29 郑乾 L16 20 题模考与讲评。",
           "priority": "must",
           "tag": null,
           "actions": [
@@ -2400,8 +2400,8 @@
           "slot": "evening",
           "time": "19:00-21:20",
           "hours": 2.3,
-          "title": "Python 首次 120 分钟全真限时模拟（70min 理论 + 50min 3题实验）",
-          "detail": "严格按 01-12 考场节奏在 py-exercises 跑一遍「期末理论 70 分仿真」+「50 分钟 3 题实验仿真」，演练 dir()/help()/exit(0) 调试招式，记录耗时与错题。",
+          "title": "Python 120m 全真限时模拟（理论 70m + 实验 50m）",
+          "detail": "限时跑理论仿真 + 3 题实验仿真，练 dir()/help()/exit(0) 排错，记错题。",
           "priority": "must",
           "tag": null,
           "actions": [
@@ -2423,8 +2423,8 @@
           "slot": "evening",
           "time": "21:30-22:10",
           "hours": 0.6,
-          "title": "OS 碎片保温 (1/7)：浙大错题 10 题 + 王道未做新题 15 题",
-          "detail": "保持题感不断电，连错 2 次的概念直接补进 A4 V1 防坑区。",
+          "title": "OS 保温 (1/7)：错题 10 + 王道新题 15",
+          "detail": "连错 2 次的概念补入 A4 V1。",
           "priority": "core",
           "tag": null,
           "actions": [
@@ -2441,8 +2441,8 @@
           "slot": "evening",
           "time": "22:15-23:55",
           "hours": 1.6,
-          "title": "毛概 1.5x 看伏佳佳/陈晓伟样题精讲，定死高分答题范式",
-          "detail": "重点看伏佳佳 82629 L12 样题标答结构与陈晓伟 82042 L13 A3 答题纸示范，把「显性分点 + 政治规范词 + 写满篇幅」刻进肌肉记忆。",
+          "title": "毛概样题结构 + A3 答题纸示范",
+          "detail": "1.5x 看伏佳佳 82629 L12 9 道样题结构与陈晓伟 A3 答题纸排版规范。",
           "priority": "core",
           "tag": null,
           "actions": [
@@ -2466,8 +2466,8 @@
       "date": "2027-01-06",
       "weekday": "周三",
       "phase": "考前封顶决战",
-      "theme": "CV 封顶决战（最新 2024/2025 闭卷模考）+ 毛概 9 大论述母题与真题启动",
-      "alert": "距离首考 CV (01-08) 仅 2 天、毛概 (01-09) 仅 3 天！今明两天重兵封顶 CV + 毛概，同时用 30min/日 守住 OS/CN/Python 题感。",
+      "theme": "CV 2024/2025 闭卷模考 + 毛概 9 母题与真题",
+      "alert": null,
       "tasks": [
         {
           "id": "d11-cv-mock1",
@@ -2475,8 +2475,8 @@
           "slot": "morning",
           "time": "08:00-12:00",
           "hours": 4.0,
-          "title": "CV 闭卷全真限时模考：2024 & 2025 最新两场完整回忆卷（91 题清零！）",
-          "detail": "严格闭卷各限 90 分钟手写 2024 与 2025 两场最新真题（全覆盖 Harris、张正友、结构光、光流、PCA、BP 计算图、CNN 参数、BN 与 Self-Attention），逐题对照《05 详解》逐项扣分复盘。",
+          "title": "CV 限时闭卷：2024 & 2025 两场完整真题",
+          "detail": "各限 90m 手写两场最新真题（全覆盖推导/画图/BP/CNN/BN/Attention），对 05 详解复盘。",
           "priority": "must",
           "tag": null,
           "actions": [
@@ -2500,8 +2500,8 @@
           "slot": "afternoon",
           "time": "13:00-16:30",
           "hours": 3.5,
-          "title": "CV 错题清零 + 14 章概念简答得分话术精背",
-          "detail": "逐项消灭全部 7 场 91 题中的失分推导与画图；精背《01 期末核心备考指南》中的高频概念题得分点（Marr、格式塔、边缘 4 不连续、Canny 5 步、SIFT 4 步、Bias-Variance、CNN vs Attention/GNN）。",
+          "title": "CV 错题清零 + 14 章概念简答背诵",
+          "detail": "清 7 场 91 题失分推导与画图；背指南高频概念（Marr/格式塔/Canny 5 步/SIFT 4 步/Bias-Variance/Attention vs GNN）。",
           "priority": "must",
           "tag": null,
           "actions": [
@@ -2525,8 +2525,8 @@
           "slot": "afternoon",
           "time": "16:45-17:30",
           "hours": 0.7,
-          "title": "OS 碎片保温 (2/7) + CN 术语 15 分钟扫盲",
-          "detail": "os-exercises 浙大错题 10 + 王道新题 15；睡前/饭前顺手扫 15 分钟 CN 端口与缩写表。",
+          "title": "OS 保温 (2/7) + CN 端口表 15m",
+          "detail": "浙大错题 10 + 王道新题 15；过 15m CN 端口与缩写表。",
           "priority": "core",
           "tag": null,
           "actions": [
@@ -2549,8 +2549,8 @@
           "slot": "evening",
           "time": "19:00-23:55",
           "hours": 4.8,
-          "title": "毛概猛攻：背完 9 大材料论述母题 + 限时刷 23-24/24-25 两套精校卷",
-          "detail": "重点背透《02 主观题高频必背》9 大材料论述母题（尤其第 9 母题 26-27 跨章「党的建设」与「十五五五力跃升」），随后限时完成《03 历年真题全集》前 3 学期卷并逐题核对勘误解析。",
+          "title": "毛概 9 大论述母题 + 前 3 学期精校卷",
+          "detail": "背《02 主观题必背》9 大母题（重点党建 & 十五五）；限时刷《03 历年真题》前 3 套对勘误解析。",
           "priority": "must",
           "tag": null,
           "actions": [
@@ -2574,8 +2574,8 @@
       "date": "2027-01-07",
       "weekday": "周四",
       "phase": "考前封顶决战",
-      "theme": "CV 考前最终演练（零盲区）+ 毛概最新 3 套真题 + Python/OS 保温",
-      "alert": "明天下午 14:00 首考计算机视觉！今晚务必把 CV 所有必考推导和画图练到提笔就写，23:30 前结束保持好状态。",
+      "theme": "CV 盲默封顶 + 毛概最新 3 套真题 + Py/OS 保温",
+      "alert": "明日 14:00 统考 #1 计算机视觉；23:30 休整。",
       "tasks": [
         {
           "id": "d12-cv-final1",
@@ -2583,8 +2583,8 @@
           "slot": "morning",
           "time": "08:00-12:00",
           "hours": 4.0,
-          "title": "CV 考前核心大题无提示盲默（7 大推导 + 5 张图 + 4 类数值算题）",
-          "detail": "一张白纸盲默：① Harris 矩阵 M & R；② RANSAC 概率；③ 张正友 2NK≥6K+4 (K>1)；④ 双目视差/FOV/光圈景深；⑤ 结构光 bf/(f cot θ - x')；⑥ 光流单点方程；⑦ PCA 协方差推导 + BP 计算图 + CNN 权重/连接数 + Self-Attention 矩阵式。",
+          "title": "CV 白纸盲默：7 推导 + 5 图 + 4 数值算题",
+          "detail": "无提示默写：Harris M&R、RANSAC 概率公式、张正友 2NK≥6K+4 (s.t. K>1)、景深/FOV/双目、结构光 bf/(f cot θ - x')、光流、PCA+BP+CNN+Attention。",
           "priority": "must",
           "tag": null,
           "actions": [
@@ -2608,8 +2608,8 @@
           "slot": "afternoon",
           "time": "13:00-15:30",
           "hours": 2.5,
-          "title": "CV 对照 25-26 L14/L16 官方复习 PPT 逐页查漏 + 7 条避坑清单过目",
-          "detail": "快速翻一遍 25-26 L14 复习提纲 PPT 与 L16 答疑 PPT（对照 12-28 本届最新删减），确保零盲区、零符号笔误。",
+          "title": "CV 官方 L14/L16 PPT 逐页查漏 + 7 条避坑",
+          "detail": "对照 12-28 删减清单速过 25-26 L14 & L16 PPT，查符号笔误。",
           "priority": "must",
           "tag": null,
           "actions": [
@@ -2633,8 +2633,8 @@
           "slot": "afternoon",
           "time": "15:45-17:30",
           "hours": 1.7,
-          "title": "Python 剩余理论新题清扫 + OS 碎片保温 (3/7)",
-          "detail": "1.2h 扫清 py-exercises 剩余理论弱项与 mbq 29 页笔记易错点；30min 完成 OS 保温 25 题（浙大错题 10 + 王道新题 15）。",
+          "title": "Python 理论弱项 + OS 保温 (3/7)",
+          "detail": "1.2h 扫 py-exercises 理论弱项与 mbq 29 页易错；30m OS 保温 25 题。",
           "priority": "core",
           "tag": null,
           "actions": [
@@ -2662,8 +2662,8 @@
           "slot": "evening",
           "time": "19:00-23:30",
           "hours": 4.3,
-          "title": "毛概最新 3 套真题（含 25-26 春夏全卷 & 海宁卷）+ 伏佳佳全章盖答案自测",
-          "detail": "限时刷完《03 历年真题全集》剩余 3 学期最新回忆卷；拿《伏佳佳全章自测 PDF》盖住答案快速口头自检，圈出还不熟的简答/辨析留给明晚考完 CV 集中突击。",
+          "title": "毛概最新 3 套真题 + 伏佳佳全章盖答案自测",
+          "detail": "限时刷《03 历年真题》后 3 套；用伏佳佳自测 PDF 盖答案抽背，标出未熟题留明晚突击。",
           "priority": "must",
           "tag": null,
           "actions": [
@@ -2693,8 +2693,8 @@
       "date": "2027-01-08",
       "weekday": "周五",
       "phase": "考试周决战",
-      "theme": "【统考 #1】计算机视觉 14:00-16:00 → 考后晚间毛概总决战！",
-      "alert": "统考 #1：计算机视觉 14:00-16:00（玉泉校区，提前 20 分钟带证件/黑色签字笔/直尺入场）。考完即刻切换毛概终极背诵！",
+      "theme": "【统考 #1】计算机视觉 14:00-16:00 → 晚间毛概总决战",
+      "alert": "14:00-16:00 计算机视觉统考（提前 20m 带证件/黑笔/直尺入场）。",
       "tasks": [
         {
           "id": "d13-cv-pre",
@@ -2702,8 +2702,8 @@
           "slot": "morning",
           "time": "08:00-12:00",
           "hours": 3.8,
-          "title": "CV 考前最后 4 小时：只看速通讲义 + 错题红笔 + 5 张标准图",
-          "detail": "不再刷偏题怪题！把 7 大推导、5 张图、BN/BP/Self-Attention 精准踩分句与 7 条考前避坑再过一遍，12:00 吃午饭+小憩 30min。",
+          "title": "CV 考前复盘：速通讲义 + 红笔错题 + 5 图",
+          "detail": "只看 7 推导、5 标准图、BN/BP/Attention 踩分句与 7 条避坑；12:00 午饭小憩 30m。",
           "priority": "must",
           "tag": null,
           "actions": [
@@ -2728,7 +2728,7 @@
           "time": "13:30-16:15",
           "hours": 2.5,
           "title": "🔥 统考 #1：计算机视觉（14:00-16:00）",
-          "detail": "全主观闭卷大题：字迹清晰、公式先写定义再推导、画图必标坐标轴与光心/辅助线、计算题分步写式防粗心扣分！",
+          "detail": "公式先写定义再推导，画图标坐标轴/光心/辅助线，计算分步写式。",
           "priority": "must",
           "tag": "正式考试",
           "actions": []
@@ -2739,8 +2739,8 @@
           "slot": "evening",
           "time": "17:00-23:45",
           "hours": 5.8,
-          "title": "毛概终极总决战：全 6 套错题清零 + 23 辨析 + 9 母题 + 四大章手绘导图",
-          "detail": "考完 CV 休整 45min 立刻开干：① 逐道过完 23 道高频辨析（死守禁写「片面」）；② 默背 9 大论述母题与高频简答；③ 复刷全 6 套回忆卷客观错题与《01 选择题必背》高频陷阱；④ 查清并记牢教务名单原序号！",
+          "title": "毛概总决战：6 套错题 + 23 辨析 + 9 母题 + 4 张导图",
+          "detail": "过 23 辨析（禁写「片面」）、默背 9 母题与简答、清 6 套客观错题、核对教务原序号。",
           "priority": "must",
           "tag": null,
           "actions": [
@@ -2776,8 +2776,8 @@
           "slot": "evening",
           "time": "23:45-24:10",
           "hours": 0.4,
-          "title": "OS 碎片保温 (4/7)：快速 25 题打卡（可选，累则合并至明日）",
-          "detail": "保持 OS 题感不断线，15 题王道新题 + 10 题错题。",
+          "title": "OS 保温 (4/7)：25 题打卡（可选）",
+          "detail": "王道新题 15 + 错题 10（疲惫可并入明日）。",
           "priority": "flex",
           "tag": null,
           "actions": [
@@ -2794,8 +2794,8 @@
       "date": "2027-01-09",
       "weekday": "周六",
       "phase": "考试周决战",
-      "theme": "【统考 #2】毛概 14:00-16:00 → 核验交 TOC HW2 → 晚间全面切入 CN 36h 总决战！",
-      "alert": "统考 #2：毛概 14:00-16:00（A3 答题纸左上角必填：任课老师 + 上课时间 + 教务名单原序号！）；今晚 23:59 计算理论 HW2 截止！",
+      "theme": "【统考 #2】毛概 14:00-16:00 → 交 TOC HW2 → CN 36h 决战启动",
+      "alert": "14:00-16:00 毛概统考（A3 左上角写老师+周一6-8节+教务原序号）；23:59 TOC HW2 截止。",
       "tasks": [
         {
           "id": "d14-mg-pre",
@@ -2803,8 +2803,8 @@
           "slot": "morning",
           "time": "08:00-12:30",
           "hours": 4.3,
-          "title": "毛概考前最后 4.5 小时全盘极速扫描",
-          "detail": "① 拿《4 页目录框架自检版》逐节盲背查漏；② 过会议著作时间线 + 10 大隐蔽坑；③ 8 分钟听王晓梅 74781 L13 阅卷避坑；④ 速览《巳汜万能套话导图》与鱼小象 4 张导图；12:30 午餐休整。",
+          "title": "毛概考前极速扫描（框架 + 时间线 + 阅卷 8m）",
+          "detail": "4 页目录盲背查漏；过时间线与 10 大坑；听王晓梅 8m 避坑；过万能套话与 4 张导图。",
           "priority": "must",
           "tag": null,
           "actions": [
@@ -2841,7 +2841,7 @@
           "time": "13:30-16:15",
           "hours": 2.5,
           "title": "🔥 统考 #2：毛概（14:00-16:00）",
-          "detail": "先填好左上角原序号与上课时间；辨析严禁写「片面」；简答写满 4-6 行、两道论述均衡留足 30 分钟以上，用足 2 小时不提前交卷！",
+          "detail": "先填左上角原序号；辨析禁「片面」；简答 4-6 行，两论述均衡留足 30m+。",
           "priority": "must",
           "tag": "正式考试",
           "actions": []
@@ -2852,8 +2852,8 @@
           "slot": "afternoon",
           "time": "16:45-17:15",
           "hours": 0.5,
-          "title": "DDL 核验：检查并上传计算理论 HW2（23:59 截止）",
-          "detail": "打开本地 12 页排版 PDF 确认无误后上传学在浙大，确认状态「已交」。",
+          "title": "DDL 核验：上传计算理论 HW2（23:59 截止）",
+          "detail": "核对本地 12 页 PDF 并上传学在浙大，确认「已交」。",
           "priority": "ddl",
           "tag": "DDL 核验",
           "actions": [
@@ -2871,8 +2871,8 @@
           "slot": "evening",
           "time": "18:30-23:25",
           "hours": 4.8,
-          "title": "CN 36 小时总决战启动：限时模考 25-26 & 24-25 计院真题 + 五大低分率陷阱清零",
-          "detail": "闭卷限时做完 25-26 秋冬 & 24-25 秋冬两场计院回忆卷（无计算器手算！），逐条复盘邱劲松 GradeBook 五大 31%-59% 低分率陷阱与许海涛 L16 补漏（STP/自适应树/海明距离）。",
+          "title": "CN 决战启动：25-26 & 24-25 回忆卷 + 五大陷阱",
+          "detail": "无计算器限时刷两套计院回忆卷；复盘五大低分率陷阱与 STP/自适应树/海明距离。",
           "priority": "must",
           "tag": null,
           "actions": [
@@ -2902,8 +2902,8 @@
           "slot": "evening",
           "time": "23:30-24:00",
           "hours": 0.5,
-          "title": "OS 碎片保温 (5/7)：浙大错题 10 + 王道新题 15",
-          "detail": "快速完成每日 25 题保温打卡。",
+          "title": "OS 保温 (5/7)：错题 10 + 王道新题 15",
+          "detail": "25 题保温打卡。",
           "priority": "core",
           "tag": null,
           "actions": [
@@ -2920,8 +2920,8 @@
       "date": "2027-01-10",
       "weekday": "周日",
       "phase": "考试周决战",
-      "theme": "CN (4.5学分) 决战主战场全天拉满 + 晚间 TOC 预热 + OS 保温",
-      "alert": "明天 10:30 考 4.5 学分重头戏《计算机网络》（全英闭卷无计算器）！今天集中火力把 CN 全真卷、错题本与五大计算题彻底打穿。",
+      "theme": "CN (4.5学分) 决战主战场 + 晚间 TOC 预热 + OS 保温",
+      "alert": "明日 10:30 计算机网络（4.5 学分，全英闭卷禁计算器）。",
       "tasks": [
         {
           "id": "d15-cn-mock",
@@ -2929,8 +2929,8 @@
           "slot": "morning",
           "time": "08:00-12:00",
           "hours": 4.0,
-          "title": "CN 历年真题二连击（23-24 / 21-22 / 18-19 A卷）+ 两套 40 题全英仿真模考",
-          "detail": "先刷 23-24、21-22 与 18-19 A 卷大题，再用 cn-exercises 跑两套「40 题浙大计院英文仿真」练全英文读题速度（目标 ≥ 90%）。",
+          "title": "CN 历年真题 (23-24/21-22/18-19A) + 两套 40 题仿真",
+          "detail": "刷三套大题；在 cn-exercises 跑两套 40 题英文仿真（目标 ≥90%）。",
           "priority": "must",
           "tag": null,
           "actions": [
@@ -2953,8 +2953,8 @@
           "slot": "afternoon",
           "time": "13:00-17:30",
           "hours": 4.3,
-          "title": "CN 无计算器五大计算大题手算清零 + 全站错题本清零 + SDN/网络安全总复盘",
-          "detail": "手算练熟：① Nyquist/Shannon(先转 dB 取小)；② 子网划分/路由聚合/IPv4 分片(1B/4B/8B)；③ GBN/SR 效率与 TCP 拥塞锯齿/Jacobson RTT；④ RSA 手算与 Base64 编码；⑤ Wireshark 16 进制抓包逐跳转发。随后清空 cn-exercises #/wrong 错题本。",
+          "title": "CN 无计算器五大计算 + 错题清零 + SDN/安全",
+          "detail": "手算：Nyquist/Shannon、子网/分片(1B/4B/8B)、GBN/SR/Reno/Jacobson、RSA/Base64、16进制抓包；清 #/wrong 错题本。",
           "priority": "must",
           "tag": null,
           "actions": [
@@ -2983,8 +2983,8 @@
           "slot": "evening",
           "time": "19:00-21:00",
           "hours": 2.0,
-          "title": "CN 考前速记收口：一二的夏季 14 页突击 + 中英术语/端口全过",
-          "detail": "精过《一二的夏季 14 页考前突击》与《中英文术语与端口号速查表》，彻底扫清生词障碍（如 piggybacking / exposed station / fragmentation / non-persistent）。",
+          "title": "CN 收口：14 页突击 + 中英术语/端口",
+          "detail": "过《一二的夏季 14 页突击》与术语/端口速查表，清生词。",
           "priority": "must",
           "tag": null,
           "actions": [
@@ -3008,8 +3008,8 @@
           "slot": "evening",
           "time": "21:10-23:10",
           "hours": 2.0,
-          "title": "TOC 预热启动：重过速查手册封闭性 3/5/4 表 + 勘误红榜 + HW2 12 题",
-          "detail": "明天考完 CN 就只剩一下午+一晚备战 TOC 早八，今晚提前 2h 唤醒 TOC 全书框架与 HW2 8 道真题改编题！",
+          "title": "TOC 预热：封闭性 3/5/4 表 + 勘误榜 + HW2",
+          "detail": "过速查手册全书框架、6 处勘误与 HW2 12 题。",
           "priority": "core",
           "tag": null,
           "actions": [
@@ -3033,8 +3033,8 @@
           "slot": "evening",
           "time": "23:15-23:45",
           "hours": 0.5,
-          "title": "OS 碎片保温 (6/7)：浙大错题 10 + 王道新题 15",
-          "detail": "快速保温打卡，确保 24:00 前睡护明天 10:30 CN 考试。",
+          "title": "OS 保温 (6/7)：错题 10 + 王道新题 15",
+          "detail": "25 题打卡，24:00 前睡。",
           "priority": "core",
           "tag": null,
           "actions": [
@@ -3051,8 +3051,8 @@
       "date": "2027-01-11",
       "weekday": "周一",
       "phase": "考试周决战",
-      "theme": "【统考 #3】计算机网络 10:30-12:30 → 下午+晚间 TOC 早八总决战（23:30 强制熄灯！）",
-      "alert": "统考 #3：计算机网络 10:30-12:30（禁计算器！）。今晚 23:30 强制熄灯睡觉，护航明天 08:00 早八 TOC + 15:30 紫金港 Python 魔鬼双考日！",
+      "theme": "【统考 #3】计算机网络 10:30-12:30 → TOC 早八总决战（23:30 熄灯）",
+      "alert": "10:30-12:30 计网统考（禁计算器）；23:30 强制熄灯护明日 08:00 TOC + 15:30 紫金港 Python！",
       "tasks": [
         {
           "id": "d16-cn-pre",
@@ -3060,8 +3060,8 @@
           "slot": "morning",
           "time": "08:00-10:00",
           "hours": 1.8,
-          "title": "CN 考前最后 2 小时极速扫雷（五大陷阱 + 端口 + SDN）",
-          "detail": "快速过一遍五大低分率陷阱、IP 首部三单位、端口号与 SDN 核心要点，10:00 提前进场（严禁带计算器进考场！）。",
+          "title": "CN 考前扫雷：五大陷阱 + 端口 + SDN",
+          "detail": "速过五大陷阱、IP 三单位、端口号与 SDN；10:00 入场（禁计算器）。",
           "priority": "must",
           "tag": null,
           "actions": [
@@ -3086,7 +3086,7 @@
           "time": "10:15-12:40",
           "hours": 2.3,
           "title": "🔥 统考 #3：计算机网络（10:30-12:30 · 4.5 学分）",
-          "detail": "80 单选注意控速（≤75min），留足 45min 稳拿 20 分计算大题；遇生词可举手请监考老师解释！",
+          "detail": "80 单选控时 ≤75m，留 45m 攻 20 分大题；生词可举手问监考。",
           "priority": "must",
           "tag": "正式考试",
           "actions": []
@@ -3097,8 +3097,8 @@
           "slot": "afternoon",
           "time": "13:30-18:00",
           "hours": 4.3,
-          "title": "TOC 总决战上篇：限时刷近五年真题 (21-26) + 23-24 朋辈精讲",
-          "detail": "考完 CN 午饭休整 50min 后立刻全速冲刺 TOC：逐套精刷 21-26 历年回忆卷与 23-24 朋辈精讲 PDF，盯死 Ch4+Ch5 占 ≥50% 的压轴归约大题与语言分类判别。",
+          "title": "TOC 决战上：21-26 真题 + 23-24 朋辈精讲",
+          "detail": "精刷 21-26 回忆卷与 23-24 朋辈 PDF，主攻 Ch4+5 归约大题与分类判别。",
           "priority": "must",
           "tag": null,
           "actions": [
@@ -3128,8 +3128,8 @@
           "slot": "evening",
           "time": "19:00-22:15",
           "hours": 3.2,
-          "title": "TOC 总决战下篇：无提示默写 8 个原书必考定理证明 + 归约五要素 + 强版泵引理",
-          "detail": "逐个默写必考英文证明骨架（重点：Lemma 3.4.1 CFG↔PDA、强版 CFL 泵引理 |vxy|≤n、Thm 5.7.2 dovetailing、Thm 5.7.4、停机问题对角线、Rice 通用证法 M_e/M*/M**）；过完 6 处答案与 PPT 勘误红榜。",
+          "title": "TOC 决战下：默写 8 个原书证明 + 归约五要素",
+          "detail": "盲默 Lemma 3.4.1、强版 CFL 泵 |vxy|≤n、Thm 5.7.2/5.7.4、停机对角线、Rice 通用证法；过 6 处勘误。",
           "priority": "must",
           "tag": null,
           "actions": [
@@ -3159,8 +3159,8 @@
           "slot": "evening",
           "time": "22:20-23:30",
           "hours": 1.1,
-          "title": "Python 45min 考场模板热身 + OS 碎片保温收官 (7/7) → 23:30 强制熄灯！",
-          "detail": "快速扫一眼 Python《考前速查易错清单》与 3 类编程模板；20min 完成最后一次 OS 保温 25 题（累计 105 题新题达成！）。23:30 准时关灯睡觉！",
+          "title": "Py 模板热身 + OS 保温收官 (7/7) → 23:30 熄灯",
+          "detail": "45m 过 Python 易错清单与 3 类模板；20m OS 保温最后 25 题（累计 105 新题）；23:30 熄灯。",
           "priority": "must",
           "tag": "23:30 熄灯",
           "actions": [
@@ -3189,8 +3189,8 @@
       "date": "2027-01-12",
       "weekday": "周二",
       "phase": "考试周决战",
-      "theme": "【魔鬼双考 + 跨校区】08:00 玉泉 TOC → 玉泉→紫金港转场 → 15:30 紫金港 Python → 晚间启动 OS 2.5天专属决战！",
-      "alert": "跨校区铁律：10:00 考完 TOC 立刻从玉泉出发去紫金港（绝不卡点！），紫金港吃午饭 + 强制午睡 40 分钟回血再冲 Python！",
+      "theme": "【双考跨校区】08:00 玉泉 TOC → 紫金港 15:30 Python → 晚启动 OS 决战",
+      "alert": "10:00 考完 TOC 立刻从玉泉出发去紫金港；午餐后强制午休 40m！",
       "tasks": [
         {
           "id": "d17-toc-pre",
@@ -3198,8 +3198,8 @@
           "slot": "morning",
           "time": "07:00-07:45",
           "hours": 0.7,
-          "title": "TOC 考前 45 分钟速扫：封闭性 3/5/4 表 + 归约五要素 + 非法编码提醒",
-          "detail": "提前到玉泉教7，不看新难题，只巩固核心红线（禁用一句 Rice、第一行先写类别结论、禁写 if M not halt reject）。",
+          "title": "TOC 考前 45m：封闭性 3/5/4 + 归约五要素",
+          "detail": "只看红线：禁一句 Rice、首行写类别、交代非法编码、禁写 if M not halt reject。",
           "priority": "must",
           "tag": null,
           "actions": [
@@ -3218,7 +3218,7 @@
           "time": "08:00-10:00",
           "hours": 2.0,
           "title": "🔥 统考 #4：计算理论（08:00-10:00 · 玉泉）",
-          "detail": "稳扎稳打切勿空卷！归约大题先写类别结论拿稳基础分，证明题写清构造与双向推导。",
+          "detail": "归约先写类别结论，证明写清构造与双向推导。",
           "priority": "must",
           "tag": "正式考试",
           "actions": []
@@ -3229,8 +3229,8 @@
           "slot": "morning",
           "time": "10:15-12:40",
           "hours": 1.0,
-          "title": "🚌 玉泉 → 紫金港跨校区转移 + 午餐 + 40 分钟强制午休回血",
-          "detail": "10:15 校车/打车直奔紫金港计算中心附近；11:15 午餐，11:50-12:30 强制闭眼午休 40 分钟恢复下午机考专注力。",
+          "title": "🚌 玉泉 → 紫金港转场 + 午餐 + 40m 午休",
+          "detail": "10:15 出发紫金港；11:15 午餐；11:50-12:30 强制午休 40m。",
           "priority": "must",
           "tag": "跨校区转场",
           "actions": []
@@ -3241,8 +3241,8 @@
           "slot": "afternoon",
           "time": "12:40-15:05",
           "hours": 2.4,
-          "title": "Python 紫金港考前 2.5 小时极速冲刺（理论错题 + 3 类编程模板）",
-          "detail": "在 py-exercises 复刷错题本与 4 类本人惯性坑，重默求和/字符串清洗/词频多键排序三类代码骨架，回顾 PTA 调试四招（print(dir()), exit(0)/exit(1)），15:10 进紫金港计算中心机房。",
+          "title": "Python 考前 2.5h：错题 + 3 类编程模板",
+          "detail": "复刷错题本与 4 类惯性坑，默写求和/清洗/词频多键排序骨架，过 PTA 调试四招；15:10 进机房。",
           "priority": "must",
           "tag": null,
           "actions": [
@@ -3271,8 +3271,8 @@
           "slot": "afternoon",
           "time": "15:30-17:30",
           "hours": 2.0,
-          "title": "🔥 统考 #5：Python 程序设计（15:30-17:30 · 紫金港机房）",
-          "detail": "理论段 (至16:40) 细心查 .0 与 None；实验段 (至17:30) 优先保底快速 AC 第 1 题防斩杀，每题写完务必点「提交本题作答」！",
+          "title": "🔥 统考 #5：Python（15:30-17:30 · 紫金港机房）",
+          "detail": "理论 (至16:40) 查 .0 与 None；实验 (至17:30) 先速 AC 1 题保底，每题必点「提交本题作答」。",
           "priority": "must",
           "tag": "正式考试",
           "actions": []
@@ -3283,8 +3283,8 @@
           "slot": "evening",
           "time": "20:00-23:30",
           "hours": 3.5,
-          "title": "OS 2.5 天专属决战启动：限时 120min 盲考 24-25 完整真题（浙大 251 题 100% 清零！）",
-          "detail": "考完 Python 回玉泉吃顿好的休整 2h！20:00 启动：全程查 A4 V1 限时 120min 独立模考 24-25 OS 回忆卷（同步完成 os-exercises #/zju/zju-2024-final 36 题 → 251 题全清！），随后 1h 复盘 Sv39 页表与 COW 缺页口径。",
+          "title": "OS 决战启动：限时 120m 盲考 24-25 完整真题 (251/251)",
+          "detail": "查 A4 V1 限时 120m 模考 24-25 卷（同步清 #/zju/zju-2024-final 36 题）；1h 复盘 Sv39 页表与 COW 缺页。",
           "priority": "must",
           "tag": null,
           "actions": [
@@ -3313,8 +3313,8 @@
       "date": "2027-01-13",
       "weekday": "周三",
       "phase": "OS 5.0 专属收官",
-      "theme": "OS 专属决战 Day 2：五大高频大题手算清零 + 王道 80 题模考 + 伍赛复习 PPT 全扫雷",
-      "alert": "其余 5 门统考已全部结束！现在全火力倾泻给 5.0 学分大头 OS，目标稳冲 90+ 满绩！",
+      "theme": "OS 五大高频大题手算 + 王道 80 题模考 + 伍赛 PPT 扫雷",
+      "alert": null,
       "tasks": [
         {
           "id": "d18-os-big5",
@@ -3322,8 +3322,8 @@
           "slot": "morning",
           "time": "08:00-12:00",
           "hours": 4.0,
-          "title": "OS 五大高频大题亲手算通清零（每类手算 ≥ 2 题）",
-          "detail": "① CPU 调度（含 25-26 同款 CPU→I/O→CPU 混合甘特图）；② 信号量 P/V 填空（前驱图/Bounded Buffer/Readers-Writers）；③ 内存/Sv39 三级页表/二↔十六进制/TLB EAT/COW 与页面置换（勿漏初始填满缺页！）；④ 银行家算法 4 步与 RAG；⑤ 磁盘调度四算法（张治坤点名必考）+ 变参两级/混合索引 I/O（伍赛重点）+ RAID 0-6。",
+          "title": "OS 五大高频大题手算（每类 ≥ 2 题）",
+          "detail": "① CPU→I/O→CPU 甘特图；② 信号量 P/V；③ Sv39 页表/进制/EAT/COW/置换初始缺页；④ 银行家+RAG；⑤ 磁盘四算法+变参 inode+RAID 0-6。",
           "priority": "must",
           "tag": null,
           "actions": [
@@ -3347,8 +3347,8 @@
           "slot": "afternoon",
           "time": "13:00-17:30",
           "hours": 4.3,
-          "title": "OS 全站错题清零 + 王道题库 2 套 40 题未做新题模拟（80 题，目标 ≥ 88%）",
-          "detail": "先清空 os-exercises 浙大+王道全部错题本与收藏夹；随后在组卷面板选「王道题库 + 只出未做过的」依次交卷完成 2 套 40 题模拟（精确达 430 道去重新题基线），把高频易混英文句全部抄入 A4 草稿。",
+          "title": "OS 错题清零 + 王道 2 套 40 题未做新题模拟（80 题）",
+          "detail": "清全站错题与收藏；王道只出未做题跑 2 套 40 题（达 430 去重新题基线），易混英文句抄入 A4。",
           "priority": "must",
           "tag": null,
           "actions": [
@@ -3370,8 +3370,8 @@
           "slot": "evening",
           "time": "19:00-23:00",
           "hours": 3.8,
-          "title": "OS 逐页扫雷伍赛全部复习 PPT + 整理最终 3 张双面 A4 定稿内容",
-          "detail": "逐页扫描 OS_Review_Chapters_1-5、6-9 及后续 Ch10-13 复习 PPT 与 sys2 截图，把所有易忘定义、公式、二/十六进制速查表、scause/satp 位域与个人错题防坑墙全部排版入 6 面 A4 Word/PDF。",
+          "title": "OS 扫雷伍赛复习 PPT + 定稿 3 张双面 A4",
+          "detail": "逐页过 Ch1-5/6-9/10-13 复习 PPT；将定义、公式、二/十六进制表、scause/satp 与错题防坑排入 6 面 A4。",
           "priority": "must",
           "tag": null,
           "actions": [
@@ -3407,8 +3407,8 @@
       "date": "2027-01-14",
       "weekday": "周四",
       "phase": "OS 5.0 专属收官",
-      "theme": "OS 专属决战 Day 3：3 张双面 A4 终版打印 + 纸面检索压测 + 第二套全真模拟",
-      "alert": "必做硬动作：今日下午务必去打印店双面打印最终 3 张 A4 纸（6 面、字号 ≥ 7.5pt），并用真实纸质 A4 跑完第二套限时模考！23:00 睡！",
+      "theme": "OS 3 张双面 A4 终版打印 + 纸面压测 + 第二套模考",
+      "alert": "下午必打印 3 张双面 A4（6 面 ≥7.5pt）并用纸质版模考；23:00 熄灯。",
       "tasks": [
         {
           "id": "d19-os-a4",
@@ -3416,8 +3416,8 @@
           "slot": "morning",
           "time": "08:00-11:30",
           "hours": 3.5,
-          "title": "OS 3 张双面 A4（6 面）排版终稿定版 + 核对六面必塞清单",
-          "detail": "严格按《OS 补天计划》六面蓝图核验：P1 Ch1-4、P2 调度+信号量(删Monitor/CV)、P3 死锁+主存、P4 虚存+Sv39/二↔十六进制、P5 磁盘四算法+RAID+I/O、P6 变参inode+ext2/VFS+错题墙；导出高清 PDF（字号≥7.5pt，横向三栏不乱折行）。",
+          "title": "OS 3 张双面 A4 终稿排版 + 六面清单核验",
+          "detail": "核验 P1 Ch1-4 / P2 调度+信号量(删Monitor/CV) / P3 死锁+主存 / P4 虚存+Sv39/进制 / P5 磁盘四算法+RAID+I/O / P6 变参inode+ext2/VFS+错题墙；导出 PDF（≥7.5pt 三栏）。",
           "priority": "must",
           "tag": null,
           "actions": [
@@ -3441,8 +3441,8 @@
           "slot": "afternoon",
           "time": "12:30-14:00",
           "hours": 1.0,
-          "title": "🖨️ 打印店双面打印最终 3 张 A4 纸 + 10 题 3-5 秒纸面检索压测",
-          "detail": "拿到真实纸质 3 张 A4 后，用荧光笔给 6 个大区块加色标边框，随机抽 10 个公式/定义做 3-5 秒翻找实测，确保考场零卡顿！",
+          "title": "🖨️ 双面打印 3 张 A4 + 10 题 3-5 秒检索压测",
+          "detail": "荧光笔标 6 大区块；随机抽 10 个公式/定义做 3-5 秒纸面翻找实测。",
           "priority": "must",
           "tag": "必打纸质A4",
           "actions": []
@@ -3453,8 +3453,8 @@
           "slot": "afternoon",
           "time": "14:15-17:30",
           "hours": 3.2,
-          "title": "OS 手持纸质 3 张 A4 限时 120min 第二套综合真题模考",
-          "detail": "从历年回忆卷汇编组合 20-21/21-22/25-26 大题 + 季江民小测混合卷，严格卡表：小题 ≤45min、3 道大题 ≤65min、留 10min 重算加减乘除。",
+          "title": "OS 手持纸质 A4 限时 120m 第二套综合模考",
+          "detail": "组合 20-21/21-22/25-26 大题 + 季江民小测：小题 ≤45m、3 大题 ≤65m、留 10m 复算。",
           "priority": "must",
           "tag": null,
           "actions": [
@@ -3477,8 +3477,8 @@
           "slot": "evening",
           "time": "19:00-22:30",
           "hours": 3.0,
-          "title": "OS 模考复盘 + 手写补记 A4 空白角 + 23:00 睡前准备",
-          "detail": "只复盘两套模考错题，将最后 2-3 个易错细节手写补进纸质 A4 留白处；装好证件、笔与 3 张 A4 纸，23:00 准时睡觉！",
+          "title": "OS 模考复盘 + 手写补记 A4 留白 → 23:00 熄灯",
+          "detail": "复盘两套模考错题，手写补入 A4 空白角；装齐证件、笔与 3 张 A4；23:00 睡。",
           "priority": "core",
           "tag": "23:00 熄灯",
           "actions": [
@@ -3502,8 +3502,8 @@
       "date": "2027-01-15",
       "weekday": "周五",
       "phase": "OS 5.0 专属收官",
-      "theme": "【统考 #6 · 收官】操作系统 10:30-12:30！全部 6 门统考圆满完结！",
-      "alert": "收官之战：务必带齐 3 张双面打印 A4 纸 + 证件！考完彻底放松，记得 01-17 23:59 前核验提交计网期末 Project 即可完美放假！",
+      "theme": "【统考 #6 · 收官】操作系统 10:30-12:30",
+      "alert": "10:30-12:30 OS 统考（必带 3 张双面打印 A4 + 证件）；01-17 23:59 计网 Project 截止。",
       "tasks": [
         {
           "id": "d20-os-pre",
@@ -3511,8 +3511,8 @@
           "slot": "morning",
           "time": "08:00-10:00",
           "hours": 1.8,
-          "title": "OS 考前最后 2 小时：手持 3 张 A4 纸熟悉六面分区与高频坑点",
-          "detail": "对照自己手上的 3 张纸质 A4 默过一遍 6 面分区索引与五大计算易错点，10:00 提前进场。",
+          "title": "OS 考前 2h：纸质 3 张 A4 分区索引 + 五大易错",
+          "detail": "默过 6 面分区索引与五大计算易错点；10:00 提前入场。",
           "priority": "must",
           "tag": null,
           "actions": [
@@ -3530,8 +3530,8 @@
           "slot": "morning",
           "time": "10:15-12:40",
           "hours": 2.3,
-          "title": "🔥 统考 #6：操作系统（10:30-12:30 · 5.0 学分 · 收官！）",
-          "detail": "小题先秒、不确定标记后翻 A4；严防在 1.5 分小题耗掉大题演算时间；计算题留 10 分钟复核算术与进制转换！",
+          "title": "🔥 统考 #6：操作系统（10:30-12:30 · 5.0 学分）",
+          "detail": "小题先秒、疑难标记后翻 A4；计算题留 10m 复核算术与进制。",
           "priority": "must",
           "tag": "正式考试",
           "actions": []
@@ -3542,8 +3542,8 @@
           "slot": "afternoon",
           "time": "15:00-16:00",
           "hours": 0.5,
-          "title": "考后轻提醒：确认 01-17 23:59 计网期末 Project 收尾安排",
-          "detail": "6 门统考全部胜利收官！考完先好好吃顿大餐休息，明天到 01-17 抽空核验并上传计网期末 Project（1000字+报告、demo 视频与源码包）。",
+          "title": "考后提醒：01-17 23:59 计网期末 Project",
+          "detail": "确认报告（1000字+）、demo 视频与源码包收尾上传安排。",
           "priority": "ddl",
           "tag": "01-17 截止",
           "actions": [

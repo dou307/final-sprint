@@ -15,9 +15,9 @@
   const RANGE_START = "2026-12-27";
   const RANGE_END = "2027-01-15";
   const SLOT_NAMES = {
-    morning: "上午 · 硬核攻坚",
-    afternoon: "下午 · 主线突破",
-    evening: "晚间 · 刷题保温",
+    morning: "上午",
+    afternoon: "下午",
+    evening: "晚间",
     flex: "机动池",
   };
   const SLOT_ORDER = ["morning", "afternoon", "evening"];
@@ -51,6 +51,11 @@
   const subjectById = (id) => app.schedule.subjects.find((s) => s.id === id) || { id, short: id, name: id, color: "#64748b" };
   const dayByDate = (date) => app.schedule.days.find((d) => d.date === date);
   const formatDate = (date) => `${date.slice(5, 7)}/${date.slice(8, 10)}`;
+  const formatSeat = (seat) => {
+    const s = String(seat || "").trim();
+    if (!s) return "";
+    return /^\d+$/.test(s) ? `座 ${s}` : s;
+  };
   const currentShanghaiDate = () => State.isoToday();
   const clampDate = (date) => (date < RANGE_START ? RANGE_START : date > RANGE_END ? RANGE_END : date);
   const days = () => app.schedule.days;
@@ -93,7 +98,8 @@
     const inlineFmt = (s) => esc(s)
       .replace(/`([^`]+)`/g, "<code>$1</code>")
       .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
-      .replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>');
+      .replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/gi, '<a href="$2" target="_blank" rel="noopener">$1</a>')
+      .replace(/\[([^\]]+)\]\((?:file:\/\/\/|\.\.?\/|[^)\s]+\.md(?:#[^)\s]*)?)[^)\s]*\)/gi, '<span class="md-local-ref">$1</span>');
 
     const closeList = () => {
       if (inList) { out.push("</ul>"); inList = false; }
@@ -141,10 +147,10 @@
         out.push("<hr>");
         continue;
       }
-      const h = trimmed.match(/^(#{1,3})\s+(.*)$/);
+      const h = trimmed.match(/^(#{1,6})\s+(.*)$/);
       if (h) {
         closeList();
-        const lvl = h[1].length;
+        const lvl = Math.min(4, h[1].length);
         out.push(`<h${lvl}>${inlineFmt(h[2])}</h${lvl}>`);
         continue;
       }
@@ -155,7 +161,10 @@
       }
       if (/^[-*+]\s+/.test(trimmed) || /^\d+\.\s+/.test(trimmed)) {
         if (!inList) { out.push("<ul>"); inList = true; }
-        out.push(`<li>${inlineFmt(trimmed.replace(/^(?:[-*+]|\d+\.)\s+/, ""))}</li>`);
+        let body = trimmed.replace(/^(?:[-*+]|\d+\.)\s+/, "");
+        const isCheck = /^\[[ xX]\]\s+/.test(body);
+        body = body.replace(/^\[ \]\s+/, "☐ ").replace(/^\[[xX]\]\s+/, "☑ ");
+        out.push(`<li${isCheck ? ' class="md-check"' : ""}>${inlineFmt(body)}</li>`);
         continue;
       }
       closeList();
@@ -171,7 +180,12 @@
     if (!pill || !app.companion) return;
     const info = app.companion.info;
     const count = info.health?.resourceCount || 0;
-    pill.innerHTML = `<i class="status-dot ${info.online ? "online" : ""}"></i><span>${info.online ? `本机已连 · ${count} 资料` : "离线模式（仅网页）"}</span>`;
+    pill.innerHTML = `<i class="status-dot ${info.online ? "online" : ""}"></i><span>${info.online ? `本机已连 · ${count}` : "离线"}</span>`;
+    const showPlanBtns = Boolean(info.online);
+    for (const btnId of ["#previewDailyPlan", "#openDailyPlan", "#previewMasterPlan", "#openMasterPlan"]) {
+      const btn = $(btnId);
+      if (btn) btn.hidden = !showPlanBtns;
+    }
   }
 
   function renderTask(task, date, isBacklog) {
@@ -223,11 +237,11 @@
     return `<div class="timer-card">
       <div class="timer-info">
         <div class="timer-clock">${formatClock(app.timer.seconds)}</div>
-        <div class="timer-meta">${app.timer.taskTitle ? `当前专注 · ${esc(app.timer.taskTitle)}` : "点击任意任务「专注」开始计时"}</div>
+        <div class="timer-meta">${app.timer.taskTitle ? esc(app.timer.taskTitle) : "未绑定任务"}</div>
       </div>
       <div class="timer-actions">
         ${[25, 45, 50].map((v) => `<button type="button" data-timer-preset="${v}" class="${app.timer.preset === v ? "active" : ""}">${v}m</button>`).join("")}
-        <button type="button" data-timer="start" class="${app.timer.running ? "active" : ""}">${app.timer.running ? "暂停记录" : "开始"}</button>
+        <button type="button" data-timer="start" class="${app.timer.running ? "active" : ""}">${app.timer.running ? "暂停" : "开始"}</button>
         <button type="button" data-timer="reset">重置</button>
       </div>
     </div>`;
@@ -239,9 +253,7 @@
     const examDates = examDateSet();
     $("#selectedDateLabel").textContent = `${formatDate(app.date)} · ${day.weekday}`;
     $("#selectedWeekday").textContent = day.phase || "";
-    $("#todaySubtitle").textContent = app.date === RANGE_START && currentShanghaiDate() < RANGE_START
-      ? `明日（12/27）正式开战 · ${day.theme}`
-      : day.theme;
+    $("#todaySubtitle").textContent = day.theme;
 
     $("#dayPills").innerHTML = days().map((item) => {
       const dp = State.progressForDay(app.schedule, app.state, item.date);
@@ -252,25 +264,25 @@
 
     const slots = SLOT_ORDER.map((slot) => {
       const tasks = progress.tasks.filter((t) => t.slot === slot);
-      if (!tasks.length && slot === "evening" && app.date === RANGE_END) return "";
+      if (!tasks.length) return "";
       const slotHours = tasks.reduce((sum, t) => sum + Number(t.hours || 0), 0).toFixed(1);
       return `<section class="slot">
         <div class="slot-head"><h2>${SLOT_NAMES[slot]}</h2><span class="muted">${tasks.length} 项 · ${slotHours}h</span></div>
-        <div class="task-list">${tasks.length ? tasks.map((t) => renderTask(t, app.date, false)).join("") : '<div class="slot-empty">本时段暂无固定任务，可用来吸收机动池或休整。</div>'}</div>
+        <div class="task-list">${tasks.map((t) => renderTask(t, app.date, false)).join("")}</div>
       </section>`;
-    }).join("");
+    }).join("") || '<section class="slot"><div class="slot-empty">今日无任务</div></section>';
 
     const backlog = State.getBacklog(app.schedule, app.state);
     const flexHtml = backlog.length
-      ? `<details class="slot" open><summary>机动池 · ${backlog.length} 项待排</summary><div class="task-list">${backlog.map((t) => renderTask({ ...t, slot: "flex" }, app.date, true)).join("")}</div></details>`
+      ? `<details class="slot" open><summary>机动池（${backlog.length}）</summary><div class="task-list">${backlog.map((t) => renderTask({ ...t, slot: "flex" }, app.date, true)).join("")}</div></details>`
       : "";
 
-    const addForm = `<details class="card add-task"><summary>+ 新增任务（划纲增补 / 调整大模型占位）</summary><form id="addTaskForm">
+    const addForm = `<details class="card add-task"><summary>+ 新增任务</summary><form id="addTaskForm">
       <select name="subject" aria-label="科目">${app.schedule.subjects.map((s) => `<option value="${s.id}">${esc(s.short)}</option>`).join("")}</select>
       <select name="slot" aria-label="时段"><option value="morning">上午</option><option value="afternoon">下午</option><option value="evening">晚间</option></select>
       <input name="hours" type="number" min="0.1" max="12" step="0.1" value="1.0" aria-label="预计小时">
-      <input name="title" placeholder="任务标题（如：补看高艺 SDN 复习要点）" required>
-      <input name="detail" placeholder="具体动作或验收标准（选填）">
+      <input name="title" placeholder="任务标题" required>
+      <input name="detail" placeholder="验收要点（选填）">
       <button class="primary" type="submit">加入 ${formatDate(app.date)}</button>
     </form></details>`;
 
@@ -282,9 +294,9 @@
       <div class="today-top-grid">
         <div class="progress-strip">
           <div class="progress-numbers">
-            <div><strong>${progress.doneCount}/${progress.totalCount}</strong><span>今日完成</span></div>
-            <div><strong>${progress.doneHours.toFixed(1)}/${progress.totalHours.toFixed(1)}h</strong><span>计划工时</span></div>
-            <div><strong>${dayFocus}m</strong><span>已专注</span></div>
+            <div><strong>${progress.doneCount}/${progress.totalCount}</strong><span>完成</span></div>
+            <div><strong>${progress.doneHours.toFixed(1)}/${progress.totalHours.toFixed(1)}h</strong><span>工时</span></div>
+            <div><strong>${dayFocus}m</strong><span>专注</span></div>
           </div>
           <div class="bar"><i style="width:${pct.toFixed(1)}%"></i></div>
         </div>
@@ -293,7 +305,9 @@
       ${day.alert ? `<div class="alert">${esc(day.alert)}</div>` : ""}
       <div class="slots">${slots}${flexHtml}</div>
       ${addForm}
-      <details class="card reflection"><summary>今日复盘与卡点备忘${reflection ? "（已记录）" : ""}</summary><textarea id="reflectionText" placeholder="记下今天卡壳的考点、明日起步第一步或复习课新划重点。">${esc(reflection)}</textarea><div class="action-row"><button class="primary" id="saveReflection" type="button">保存复盘</button></div></details>`;
+      <details class="card reflection"><summary>今日复盘${reflection ? "（已存）" : ""}</summary><textarea id="reflectionText" placeholder="卡点 / 明日第一步"></textarea><div class="action-row"><button class="primary" id="saveReflection" type="button">保存</button></div></details>`;
+    const refInput = $("#reflectionText");
+    if (refInput) refInput.value = reflection;
   }
 
   function countdown(date, time) {
@@ -315,7 +329,7 @@
         <div class="exam-count">${countdown(s.examDate, s.examTime)}</div>
         <strong>${esc(s.name)}</strong>
         <small>${esc(s.examDate)} · ${esc(s.examTime)} · ${esc(s.campus)}</small>
-        ${priv.location ? `<small class="private-badge">本机考场：${esc(priv.location)}${priv.seat ? ` · 座 ${esc(priv.seat)}` : ""}</small>` : ""}
+        ${priv.location ? `<small class="private-badge">${esc(priv.location)}${priv.seat ? ` · ${esc(formatSeat(priv.seat))}` : ""}</small>` : ""}
       </article>`;
     }).join("");
 
@@ -382,55 +396,53 @@
       <div class="subject-hero" style="border-top:3px solid ${esc(subject.color)}">
         <div>
           <h2>${esc(subject.name)} <span class="muted">· ${subject.credits} 学分 · ${esc(subject.examDate)} ${esc(subject.examTime)}</span></h2>
-          <p class="muted">${esc(subject.format)}${priv.location ? ` ｜ 本机考场：${esc(priv.location)}${priv.seat ? `（座 ${esc(priv.seat)}）` : ""}` : ""}</p>
-          <details><summary>展开考场规则与避坑红线（${(subject.redlines || []).length} 条）</summary><ul>${(subject.redlines || []).map((line) => `<li>${esc(line)}</li>`).join("")}</ul></details>
+          <p class="muted">${esc(subject.format)}${priv.location ? ` ｜ ${esc(priv.location)}${priv.seat ? `（${esc(formatSeat(priv.seat))}）` : ""}` : ""}</p>
+          <details><summary>考场红线（${(subject.redlines || []).length}）</summary><ul>${(subject.redlines || []).map((line) => `<li>${esc(line)}</li>`).join("")}</ul></details>
         </div>
         <div class="subject-stats">
           <div class="subject-stat"><strong>${done}/${tasks.length}</strong><span>任务</span></div>
-          <div class="subject-stat"><strong>${doneHours.toFixed(1)}/${plannedHours.toFixed(1)}h</strong><span>计划工时</span></div>
-          <div class="subject-stat"><strong>${focused}m</strong><span>已专注</span></div>
+          <div class="subject-stat"><strong>${doneHours.toFixed(1)}/${plannedHours.toFixed(1)}h</strong><span>工时</span></div>
+          <div class="subject-stat"><strong>${focused}m</strong><span>专注</span></div>
         </div>
       </div>
       <div class="weapons-grid">
-        <section class="card"><h3>题库与核心资料</h3><div class="weapon-list">${weapons || '<span class="muted">暂无条目</span>'}</div></section>
-        <section class="card"><h3>S/A 级智云空降清单</h3><div class="video-list">${videos || '<span class="muted">本科目以本地资料/项目为主</span>'}</div></section>
+        <section class="card"><h3>资料与题库</h3><div class="weapon-list">${weapons || '<span class="muted">无</span>'}</div></section>
+        <section class="card"><h3>智云视频</h3><div class="video-list">${videos || '<span class="muted">无</span>'}</div></section>
       </div>
-      <section class="card subject-task-list"><h3>20天全量任务清单</h3><div class="video-list">${checklist || '<span class="muted">暂无任务</span>'}</div></section>`;
+      <section class="card subject-task-list"><h3>任务清单</h3><div class="video-list">${checklist || '<span class="muted">无</span>'}</div></section>`;
   }
 
   function renderSync() {
     const info = app.companion.info;
     const savedRepo = localStorage.getItem(REPO_KEY) || app.schedule.companion?.syncRepo || "dou307/final-sprint-progress";
     const hasToken = Boolean(localStorage.getItem(TOKEN_KEY));
-    const syncStatus = localStorage.getItem(SYNC_STATUS_KEY) || "尚未同步";
+    const syncStatus = localStorage.getItem(SYNC_STATUS_KEY) || "未同步";
     $("#syncContent").innerHTML = `<div class="sync-grid">
       <section class="sync-card">
-        <h2>系统日历导出 (.ics)</h2>
-        <p class="muted">包含 6 场统考、跨校区转场、刚需到课、硬 DDL 核验与每日早/午/晚三段开干提醒（不含逐小时刷屏）。</p>
+        <h2>日历导出 (.ics)</h2>
         <div class="action-row">
-          <button class="primary" id="downloadDynamicIcs" type="button">下载动态日历 (.ics)</button>
-          ${info.online ? '<button class="secondary" id="downloadPrivateIcs" type="button">下载含考场座位完整版 (.ics)</button>' : ""}
+          <button class="primary" id="downloadDynamicIcs" type="button">导出动态日历</button>
+          ${info.online ? '<button class="secondary" id="downloadPrivateIcs" type="button">导出含座位完整版</button>' : ""}
         </div>
-        <details><summary>导入系统日历步骤</summary><p class="muted" style="margin-top:8px">Windows 双击 <code>.ics</code> 文件导入系统日历/Outlook；iPhone 可隔空投送或邮件发送 <code>.ics</code> 轻点「添加全部」；建议新建独立日历分类方便考后一键隐藏。</p></details>
+        <details><summary>导入方式</summary><p class="muted" style="margin-top:8px">Windows 双击 <code>.ics</code> 导入；iPhone 隔空投送或邮件打开后点「添加全部」。</p></details>
       </section>
       <section class="sync-card">
-        <h2>本机伴随服务（一键打开本地文件）</h2>
+        <h2>本机服务</h2>
         <div class="status-line">
           <i class="status-dot ${info.online ? "online" : ""}"></i>
-          <strong>${info.online ? `已连接（${info.health?.resourceCount || 0} 份本机资料就绪）` : "未连接（离线模式）"}</strong>
+          <strong>${info.online ? `已连接 · ${info.health?.resourceCount || 0} 份资料` : "未连接"}</strong>
         </div>
         <div class="field-stack">
-          <input id="companionUrl" value="${esc(app.companion.baseUrl)}" aria-label="本机伴随服务地址">
+          <input id="companionUrl" value="${esc(app.companion.baseUrl)}" aria-label="本机服务地址">
         </div>
-        <div class="action-row"><button class="primary" id="probeCompanion" type="button">重新检测</button></div>
-        <details><summary>如何开启本机静默后台服务</summary><p class="muted" style="margin-top:8px">在总控台目录运行 <code>.\\scripts\\install-autostart.ps1</code> 即可开机静默运行在 127.0.0.1:8768；仅临时使用可运行 <code>.\\scripts\\start.ps1</code>。</p></details>
+        <div class="action-row"><button class="primary" id="probeCompanion" type="button">重检</button></div>
+        <details><summary>启动命令</summary><p class="muted" style="margin-top:8px">常驻自启：<code>.\\scripts\\install-autostart.ps1</code>；临时运行：<code>.\\scripts\\start.ps1</code></p></details>
       </section>
       <section class="sync-card">
-        <h2>GitHub 私有仓库跨端同步</h2>
-        <p class="muted">强制校验目标为未归档私有库；访问令牌仅存当前浏览器 localStorage，绝不写入代码。</p>
+        <h2>GitHub 私有库同步</h2>
         <div class="field-stack">
           <input id="syncRepo" value="${esc(savedRepo)}" aria-label="同步私有仓库">
-          <input id="syncToken" type="password" placeholder="${hasToken ? "已保存本机令牌（留空沿用，输入新值可替换）" : "粘贴 GitHub Personal Access Token (repo 权限)"}" aria-label="GitHub 令牌">
+          <input id="syncToken" type="password" placeholder="${hasToken ? "已存令牌（留空沿用）" : "粘贴 GitHub PAT (repo 权限)"}" aria-label="GitHub 令牌">
         </div>
         <div class="action-row">
           <button class="primary" id="syncNow" type="button">立即同步</button>
@@ -439,12 +451,12 @@
         <p id="syncStatus" class="muted">${esc(syncStatus)}</p>
       </section>
       <section class="sync-card">
-        <h2>数据备份与安全重置</h2>
-        <p class="muted">导入会覆盖本机现有进度，重置会清空全部勾选、顺延、专注时长与复盘，操作前会二次确认。</p>
+        <h2>备份与重置</h2>
+        <p class="muted">导入将覆盖本机进度，重置不可撤销。</p>
         <div class="action-row">
-          <button class="secondary" id="exportJson" type="button">导出 JSON 备份</button>
-          <button class="secondary" id="importJson" type="button">导入 JSON 备份</button>
-          <button class="secondary danger-btn" id="resetState" type="button">重置全部进度</button>
+          <button class="secondary" id="exportJson" type="button">导出 JSON</button>
+          <button class="secondary" id="importJson" type="button">导入 JSON</button>
+          <button class="secondary danger-btn" id="resetState" type="button">重置进度</button>
         </div>
         <input id="importFile" type="file" accept="application/json" hidden>
       </section>
@@ -544,7 +556,7 @@
     drawer.hidden = false;
     drawer.innerHTML = `<div class="drawer-panel">
       <div class="drawer-head">
-        <div><strong style="font-size:15px">${esc(title)}</strong><div class="muted">本机文档速览（只读）</div></div>
+        <strong style="font-size:15px">${esc(title)}</strong>
         <button class="drawer-close" type="button" data-close-drawer aria-label="关闭速览">×</button>
       </div>
       <div class="markdown-preview">${renderSafeMarkdown(content)}</div>
@@ -654,6 +666,30 @@
       if (target.dataset.subject) { app.subject = target.dataset.subject; renderSubjects(); return; }
 
       const id = target.id;
+      if (id === "previewDailyPlan") {
+        app.companion.preview(`plan-day-${app.date}`)
+          .then((payload) => openDrawer(payload.name, payload.content))
+          .catch(() => show("未找到当日详规或本机未连接"));
+        return;
+      }
+      if (id === "openDailyPlan") {
+        app.companion.open(`plan-day-${app.date}`)
+          .then(() => show("已打开当日详规 MD"))
+          .catch(() => show("本机服务未连接"));
+        return;
+      }
+      if (id === "previewMasterPlan") {
+        app.companion.preview("plan-master")
+          .then((payload) => openDrawer(payload.name, payload.content))
+          .catch(() => show("未找到总规划或本机未连接"));
+        return;
+      }
+      if (id === "openMasterPlan") {
+        app.companion.open("plan-master")
+          .then(() => show("已打开总规划 MD"))
+          .catch(() => show("本机服务未连接"));
+        return;
+      }
       if (id === "saveReflection") {
         app.state = State.saveReflection(app.state, app.date, $("#reflectionText").value);
         save();

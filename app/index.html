@@ -13,7 +13,7 @@
     <aside class="sidebar">
       <div class="brand">
         <span class="brand-mark">冲</span>
-        <div><strong>期末冲刺总控台</strong><small>12/27 – 01/15 · 6 门统考</small></div>
+        <div><strong>期末冲刺</strong><small>12/27 – 01/15</small></div>
       </div>
       <nav class="side-nav" aria-label="主导航">
         <a href="#today" data-view-link="today">今日执行</a>
@@ -22,13 +22,13 @@
         <a href="#sync" data-view-link="sync">同步与日历</a>
       </nav>
       <div class="sidebar-foot">
-        <div id="companionPill" class="companion-pill"><i class="status-dot"></i><span>检测本机服务…</span></div>
-        <button class="icon-button" id="themeToggle" type="button" aria-label="切换明暗主题">◐ <span>切换明暗</span></button>
+        <div id="companionPill" class="companion-pill"><i class="status-dot"></i><span>检测本机…</span></div>
+        <button class="icon-button" id="themeToggle" type="button" aria-label="切换明暗主题">◐ <span>明暗</span></button>
       </div>
     </aside>
 
     <header class="mobile-header">
-      <div class="brand"><span class="brand-mark">冲</span><strong>期末冲刺总控台</strong></div>
+      <div class="brand"><span class="brand-mark">冲</span><strong>期末冲刺</strong></div>
       <button class="icon-button" id="mobileThemeToggle" type="button" aria-label="切换明暗主题">◐</button>
     </header>
 
@@ -42,7 +42,9 @@
             <p id="todaySubtitle" class="muted"></p>
           </div>
           <div class="head-actions">
-            <button class="secondary" id="jumpToday" type="button">回到当前日</button>
+            <button class="secondary" id="previewDailyPlan" type="button" hidden>当日详规</button>
+            <button class="secondary" id="openDailyPlan" type="button" hidden>打开MD</button>
+            <button class="secondary" id="jumpToday" type="button">当前日</button>
           </div>
         </div>
         <div class="date-switcher">
@@ -56,51 +58,42 @@
 
       <section id="view-overview" class="view" data-view="overview" hidden>
         <div class="page-head">
-          <div>
-            <h1>20天全景</h1>
-            <p class="muted">6 场统考倒计时、硬截止节点与逐日排程总览。</p>
+          <h1>20天全景</h1>
+          <div class="head-actions">
+            <button class="secondary" id="previewMasterPlan" type="button" hidden>速览总规划</button>
+            <button class="secondary" id="openMasterPlan" type="button" hidden>打开MD</button>
           </div>
         </div>
         <div id="examGrid" class="exam-grid"></div>
         <div class="section-head">
-          <div><h2>关键节点雷达</h2><p class="muted">刚需到课、硬 DDL 与末次复习课追更清单。</p></div>
+          <h2>关键节点</h2>
           <div id="milestoneFilters" class="filter-pills"></div>
         </div>
         <div id="milestoneList" class="milestone-list"></div>
         <div class="section-head">
-          <div><h2>逐日排程表</h2><p class="muted">点击任意日期直接跳回「今日执行」。</p></div>
+          <h2>逐日排程</h2>
           <div id="overviewSubjectFilter" class="filter-pills"></div>
         </div>
         <div id="scheduleTable" class="table-wrap"></div>
       </section>
 
       <section id="view-subjects" class="view" data-view="subjects" hidden>
-        <div class="page-head">
-          <div>
-            <h1>六科弹药库</h1>
-            <p class="muted">按科目汇总考场红线、在线刷题入口、智云空降视频与本机精编资料。</p>
-          </div>
-        </div>
+        <div class="page-head"><h1>六科弹药库</h1></div>
         <div id="subjectTabs" class="subject-tabs"></div>
         <div id="subjectContent"></div>
       </section>
 
       <section id="view-sync" class="view" data-view="sync" hidden>
-        <div class="page-head">
-          <div>
-            <h1>同步与日历</h1>
-            <p class="muted">导出系统日历、连接本机伴随服务与跨端私有库同步。</p>
-          </div>
-        </div>
+        <div class="page-head"><h1>同步与日历</h1></div>
         <div id="syncContent"></div>
       </section>
     </main>
 
     <nav class="bottom-nav" aria-label="移动端主导航">
-      <a href="#today" data-view-link="today">今日执行</a>
-      <a href="#overview" data-view-link="overview">20天全景</a>
+      <a href="#today" data-view-link="today">今日</a>
+      <a href="#overview" data-view-link="overview">全景</a>
       <a href="#subjects" data-view-link="subjects">弹药库</a>
-      <a href="#sync" data-view-link="sync">同步日历</a>
+      <a href="#sync" data-view-link="sync">同步</a>
     </nav>
   </div>
 

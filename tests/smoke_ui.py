@@ -62,9 +62,18 @@ def run_qa() -> int:
             page.goto(base_url, wait_until="networkidle")
             page.wait_for_selector(".task-card")
             assert page.locator("#drawer").is_hidden(), "Drawer MUST be hidden initially!"
-            assert "102 资料" in page.locator("#companionPill").inner_text(), "Companion should connect!"
+            assert "本机已连" in page.locator("#companionPill").inner_text(), "Companion should connect!"
             assert_no_overflow("desktop-light-today")
             page.screenshot(path=str(QA_DIR / "01_desktop_light_today.png"), full_page=False)
+
+            # Verify Daily Detailed MD Plan preview button works when companion connected
+            if page.locator("#previewDailyPlan").is_visible():
+                page.locator("#previewDailyPlan").click()
+                page.wait_for_selector("#drawer:not([hidden]) .markdown-preview h1")
+                assert "Day 01" in page.locator("#drawer .markdown-preview").inner_text()
+                page.screenshot(path=str(QA_DIR / "02_desktop_drawer.png"), full_page=False)
+                page.locator("[data-close-drawer]").click()
+                assert page.locator("#drawer").is_hidden()
 
             # Verify checkbox toggle works ONCE (no double-firing!)
             first_cb = page.locator(".task-card input[type='checkbox']").first
@@ -87,10 +96,9 @@ def run_qa() -> int:
             page.locator("details.slot [data-action='restore-today']").first.click()
             assert page.locator(".task-card").count() == initial_count
 
-            # Verify Markdown Preview Drawer
+            # Verify Markdown Preview Drawer from task chip
             page.locator(".task-card [data-action='preview']").first.click()
             page.wait_for_selector("#drawer:not([hidden]) .markdown-preview h1, #drawer:not([hidden]) .markdown-preview h2")
-            page.screenshot(path=str(QA_DIR / "02_desktop_drawer.png"), full_page=False)
             page.locator("[data-close-drawer]").click()
             assert page.locator("#drawer").is_hidden()
 

@@ -261,10 +261,10 @@ SUBJECTS = [
         "examDate": "2027-01-12",
         "examTime": "15:30-17:30",
         "campus": "紫金港机房（跨校区！）",
-        "format": "PTA 机考 120m（理论70分 16:40截止 + 实验30分 17:30截止；平50%+末50%）",
+        "format": "PTA 机考 120m（PTA 官方敲定：理论 70m 15:29-16:40 + 实验 50m 16:39-17:30；平50%+末50%）",
         "redlines": [
             "01-12 10:00 玉泉 TOC 结束立刻转场紫金港，预留午餐 + 40m 午休",
-            "理论禁开本地 IDE；实验 3 题先保底 AC 1 题，写完必点「提交本题作答」",
+            "理论场 (15:29-16:40) 禁开本地 IDE；实验场 (16:39-17:30) 3 题先保底 AC 1 题，写完必点「提交本题作答」",
             "4 类惯性坑：禁 i++、str 不可变、sort()/update()→None、print 默认空格、ch.isdigit()",
             "理论考 1-8 章（12-29 核对 L16 删节表），实验考 1-6 章",
             "PTA 调试：复制样例看空格、print(dir())/help()、exit(0)/exit(1)、函数题只交 def",
@@ -350,7 +350,7 @@ SUBJECTS = [
 # ---------------------------------------------------------------------------
 MILESTONES = [
     {"id": "ms-mg-1227", "date": "2026-12-27", "time": "13:25", "subject": "mg", "type": "class", "title": "毛概调课（必到）", "detail": "玉泉教四（教室见钉钉群），记主观题范围与教务原序号"},
-    {"id": "ms-py-hw10", "date": "2026-12-27", "time": "23:00", "subject": "py", "type": "ddl", "title": "Python PTA 练习 10 截止", "detail": "编程 2 题已 AC、客观 9 题已交，22:30 前复核"},
+    {"id": "ms-py-hw10", "date": "2026-12-27", "time": "23:00", "subject": "py", "type": "ddl", "title": "Python PTA 练习 10 截止", "detail": "21:33 PTA 实时核验 11/11 已全交（编程 2 题 AC 28 分 + 客观 9 题已保存），风险已解除"},
     {"id": "ms-cn-lab6", "date": "2026-12-27", "time": "23:59", "subject": "cn", "type": "ddl", "title": "计网 Lab 6 截止", "detail": "确认学在浙大已上传"},
     {"id": "ms-cv-1228", "date": "2026-12-28", "time": "17:50", "subject": "cv", "type": "update", "title": "CV L15 划考纲", "detail": "核对检测/分割/Self-Attention 边界"},
     {"id": "ms-multi-1229", "date": "2026-12-29", "time": "18:00", "subject": "toc", "type": "update", "title": "四科末课追更", "detail": "高艺 CN L16 / 郑乾 TOC 20题 / 沈睿 Py L16 / 伍赛 OS L30"},
@@ -364,7 +364,7 @@ MILESTONES = [
     {"id": "ms-toc-hw2", "date": "2027-01-09", "time": "23:59", "subject": "toc", "type": "ddl", "title": "计算理论 HW2 截止", "detail": "本地 12 页 PDF，考完毛概上传学在浙大"},
     {"id": "ms-exam-cn", "date": "2027-01-11", "time": "10:30", "subject": "cn", "type": "exam", "title": "统考 #3：计算机网络", "detail": "10:30-12:30 玉泉 · 全英闭卷无计算器"},
     {"id": "ms-exam-toc", "date": "2027-01-12", "time": "08:00", "subject": "toc", "type": "exam", "title": "统考 #4：计算理论", "detail": "08:00-10:00 玉泉 · 考完立刻去紫金港"},
-    {"id": "ms-exam-py", "date": "2027-01-12", "time": "15:30", "subject": "py", "type": "exam", "title": "统考 #5：Python", "detail": "15:30-17:30 紫金港 · 理论70m + 实验50m"},
+    {"id": "ms-exam-py", "date": "2027-01-12", "time": "15:30", "subject": "py", "type": "exam", "title": "统考 #5：Python", "detail": "15:30-17:30 紫金港 · PTA 确认理论 70m (15:29-16:40) + 实验 50m (16:39-17:30)"},
     {"id": "ms-exam-os", "date": "2027-01-15", "time": "10:30", "subject": "os", "type": "exam", "title": "统考 #6：操作系统", "detail": "10:30-12:30 玉泉 · 带 3 张双面 A4"},
     {"id": "ms-cn-proj", "date": "2027-01-17", "time": "23:59", "subject": "cn", "type": "ddl", "title": "计网期末 Project 截止", "detail": "1000字+报告、demo 视频与源码包"},
 ]
@@ -407,7 +407,7 @@ DAYS = [
                  [act_local("赵永帅 12-27 期末范围 (1页)", "mg-zys-1227"), act_zy("赵永帅本班8m指导", "https://classroom.zju.edu.cn/livingroom?course_id=86025&sub_id=2076807", "74:09-82:17"), act_local("04 智云精华整合", "mg-zhiyun"), act_local("01 选择题必背", "mg-choice")], "core"),
             task("d01-ddl", "cn", "evening", "22:45-23:45", 0.5,
                  "DDL 核验：Python 练习 10 & 计网 Lab 6",
-                 "核对 PTA 练习 10 全部 11 题已保存/AC；核查学在浙大计网 Lab 6 已交。",
+                 "Python PTA 练习 10 已 21:33 实时核验 11/11 全交（风险解除）；核查学在浙大计网 Lab 6 已交。",
                  [act_web("Python 练习10", "https://dou307.github.io/py-exercises/#/source/s16", "exercise")], "ddl", "DDL 核验"),
         ],
     },
@@ -859,7 +859,7 @@ DAYS = [
                  [act_web("Python 错题冲刺", "https://dou307.github.io/py-exercises/#/wrong/history", "exercise"), act_local("Py 高频易错清单", "py-obs-cheat"), act_local("Py 编程模板速查", "py-templates")], "must"),
             task("d17-exam-py", "py", "afternoon", "15:30-17:30", 2.0,
                  "🔥 统考 #5：Python（15:30-17:30 · 紫金港机房）",
-                 "理论 (至16:40) 查 .0 与 None；实验 (至17:30) 先速 AC 1 题保底，每题必点「提交本题作答」。",
+                 "PTA 正式两场：理论 (15:29-16:40，70m) 查 .0 与 None；实验 (16:39-17:30，50m) 先速 AC 1 题保底，每题必点「提交本题作答」。",
                  [], "must", "正式考试"),
             task("d17-os-launch", "os", "evening", "20:00-23:30", 3.5,
                  "OS 决战启动：限时 120m 盲考 24-25 完整真题 (251/251)",

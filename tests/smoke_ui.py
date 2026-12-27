@@ -83,12 +83,72 @@ def run_qa() -> int:
             page.locator(".slot[data-slot='morning']").scroll_into_view_if_needed()
             page.screenshot(path=str(QA_DIR / "09_desktop_tasks_subtasks.png"), full_page=False)
 
+            # Focus timer v2: clicking a task's focus button must use that task's exact duration
+            second_focus_btn = page.locator(".slot[data-slot='morning'] .task-card").nth(1).locator("[data-action='focus']")
+            second_focus_btn.click()
+            assert page.locator(".timer-status.running").is_visible()
+            clock_after_focus = page.locator(".timer-clock").inner_text()
+            assert clock_after_focus.startswith("2:48:") or clock_after_focus.startswith("2:47:"), f"Expected ~2:48:00 for 2.8h task, got {clock_after_focus}"
+            assert "本项 168m" in page.locator("[data-timer='use-task']").inner_text()
+            assert page.locator("[data-timer='use-task'].active").count() == 1
+            # Test +5m live adjustment, break mode, custom minutes, sound toggle, and reset
+            page.locator("[data-timer='adjust'][data-delta='5']").click()
+            extended_clock = page.locator(".timer-clock").inner_text()
+            assert extended_clock.startswith("2:53:") or extended_clock.startswith("2:52:"), f"Expected +5m to ~2:53:00, got {extended_clock}"
+            page.locator("[data-timer='break']").click()
+            assert page.locator(".timer-clock").inner_text() == "05:00"
+            page.locator("[data-timer='toggle-custom']").click()
+            page.locator("#timerCustomInput").fill("40")
+            page.locator("[data-timer='apply-custom']").click()
+            assert page.locator(".timer-clock").inner_text() == "40:00"
+            page.locator("[data-timer='use-task']").click()
+            assert page.locator(".timer-clock").inner_text() == "2:48:00"
+            page.locator("[data-timer='toggle-sound']").click()
+            assert page.locator(".timer-sound.is-muted").count() == 1
+            page.locator("[data-timer='toggle-sound']").click()
             select = page.locator("#timerTaskSelect")
             first_value = select.locator("option").first.get_attribute("value")
             assert first_value
             select.select_option(first_value)
-            page.locator("[data-timer='start']").click()
-            assert page.locator(".timer-status.running").is_visible()
+            assert page.locator(".timer-clock").inner_text() == "1:00:00"
+            # Regression: fallback duration must stay fixed at 25m even when preset is 50m
+            page.locator("[data-timer-preset='50']").click()
+            assert page.locator(".timer-clock").inner_text() == "50:00"
+            fallback_check = page.evaluate("""() => {
+                const st = window.SprintState;
+                return {
+                    zeroTask: st.taskDurationMinutes({ hours: 0, time: '机动' }, 25),
+                    spanTask: st.taskDurationMinutes({ hours: 0, time: '14:00-14:40' }, 25),
+                };
+            }""")
+            assert fallback_check == {"zeroTask": 25, "spanTask": 40}, f"Unexpected fallback check: {fallback_check}"
+            # Verify via real UI custom task with zero hours after 50m preset
+            page.evaluate("""() => {
+                const raw = JSON.parse(localStorage.getItem('final-sprint-state-v1') || '{}');
+                raw.version = 1;
+                raw.customTasks = [{
+                    id: 'custom-zero-dur',
+                    custom: true,
+                    subject: 'cn',
+                    slot: 'morning',
+                    time: '机动',
+                    hours: 0,
+                    title: '无时长兜底回归',
+                    detail: '',
+                    tag: '自定义',
+                    date: '2026-12-27',
+                    actions: [],
+                }];
+                localStorage.setItem('final-sprint-state-v1', JSON.stringify(raw));
+            }""")
+            page.reload(wait_until="networkidle")
+            page.wait_for_selector("[data-task-id='custom-zero-dur']")
+            page.locator("[data-timer-preset='50']").click()
+            assert page.locator(".timer-clock").inner_text() == "50:00"
+            page.locator("[data-task-id='custom-zero-dur'] [data-action='focus']").click()
+            zero_clock = page.locator(".timer-clock").inner_text()
+            assert zero_clock.startswith("25:00") or zero_clock.startswith("24:5"), f"Expected fixed 25m fallback, got {zero_clock}"
+            page.locator("[data-task-id='custom-zero-dur'] [data-action='delete-custom']").click()
             page.locator("[data-timer='reset']").click()
 
             cards = page.locator(".slot[data-slot='morning'] .task-card")
@@ -159,6 +219,12 @@ def run_qa() -> int:
             mobile.wait_for_selector("#view-today:not([hidden])")
             mobile.wait_for_timeout(80)
             mobile.screenshot(path=str(QA_DIR / "08_mobile_390_dark_today.png"), full_page=False)
+            mobile.locator(".slot[data-slot='morning'] .task-card").nth(1).locator("[data-action='focus']").click()
+            mobile.locator(".timer-card").scroll_into_view_if_needed()
+            mobile.wait_for_timeout(120)
+            assert_mobile_timer = mobile.evaluate("() => ({ sw: document.documentElement.scrollWidth, iw: window.innerWidth })")
+            assert assert_mobile_timer["sw"] <= assert_mobile_timer["iw"], f"Mobile timer running overflow: {assert_mobile_timer}"
+            mobile.screenshot(path=str(QA_DIR / "11_mobile_390_timer_running.png"), full_page=False)
             mobile_context.close()
             browser.close()
     finally:

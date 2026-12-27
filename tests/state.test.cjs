@@ -178,3 +178,19 @@ test("import and export validate the state contract", () => {
     /非法 slot/,
   );
 });
+
+test("taskDurationMinutes and formatClock derive exact task durations", () => {
+  assert.equal(State.taskDurationMinutes({ hours: 1.0, time: "08:00-09:00" }), 60);
+  assert.equal(State.taskDurationMinutes({ hours: 2.8, time: "09:10-12:00" }), 168);
+  assert.equal(State.taskDurationMinutes({ hours: 0.5, time: "22:45-23:45" }), 30);
+  assert.equal(State.taskDurationMinutes({ hours: 0, time: "13:15-15:45" }), 150);
+  assert.equal(State.taskDurationMinutes({ hours: 0, time: "22:50-24:00" }), 70);
+  assert.equal(State.taskDurationMinutes({ hours: 0, time: "机动" }, 45), 45);
+  assert.equal(State.taskDurationMinutes({ hours: 10 }), 480);
+
+  assert.equal(State.formatClock(0), "00:00");
+  assert.equal(State.formatClock(25 * 60), "25:00");
+  assert.equal(State.formatClock(3599), "59:59");
+  assert.equal(State.formatClock(3600), "1:00:00");
+  assert.equal(State.formatClock(168 * 60), "2:48:00");
+});

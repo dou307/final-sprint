@@ -243,7 +243,7 @@ SUBJECTS = [
         ],
         "weapons": [
             act_web("TOC 练习站 (107真题+速判+18卡)", "https://dou307.github.io/toc-exercises/", "exercise"),
-            act_web("TOC 真题客观题库 (107题)", "https://dou307.github.io/toc-exercises/#/bank", "exercise"),
+            act_web("TOC 真题客观题库 (107全英题)", "https://dou307.github.io/toc-exercises/#/bank", "exercise"),
             act_web("语言五档速判 & 封闭性盲测", "https://dou307.github.io/toc-exercises/#/classify", "exercise"),
             act_web("原书证明 & Ch5 归约自测卡 (18)", "https://dou307.github.io/toc-exercises/#/cards", "exercise"),
             act_web("20题 30m 分层限时模考", "https://dou307.github.io/toc-exercises/#/exam", "exercise"),
@@ -262,6 +262,7 @@ SUBJECTS = [
             act_local("顾实 Ch5 补全课件", "toc-gs-ch5"),
             act_local("英文原版教材 (可检索)", "toc-textbook"),
             act_local("Obsidian TOC 笔记 (Ch1)", "toc-obs-1"),
+            act_local("TOC 笔记精简清单与恢复说明", "toc-obs-trim-log"),
         ],
     },
     {
@@ -517,7 +518,7 @@ DAYS = [
         "tasks": [
             task("d05-toc0", "toc", "morning", "08:00-09:40", 1.6,
                  "TOC 考纲红线 + Ch1 集合/关系/可数性",
-                 "读速查手册红线与勘误榜；读 Obsidian Ch1（对角线/等价关系/闭包）；刷郑乾 Quiz1 基础题。",
+                 "读速查手册红线与勘误榜；读已精简定稿 Obsidian Ch1（5 章 3,249→2,871 行、51 图零丢失）；刷 toc-exercises 全英客观题与郑乾 Quiz1 基础题。",
                  [act_local("TOC 考点速查手册", "toc-handbook"), act_local("Obsidian TOC Ch1", "toc-obs-1"), act_local("26-27 郑乾 Quiz1-2", "toc-zq-40")], "core"),
             task("d05-ldsdt-cls", "ldsdt", "morning", "09:50-12:30", 2.5,
                  "【必到】LDSDT 点名课 + 对齐队友进度",
@@ -608,7 +609,7 @@ DAYS = [
                  [act_web("CN LKJ100 在线刷", "https://dou307.github.io/cn-exercises/#/zju/lkj100", "exercise"), act_local("LKJ100 批注解析PDF", "cn-lkj100"), act_local("韩劲松班 hw1-6", "cn-hjs-hw")], "must"),
             task("d08-toc4", "toc", "afternoon", "13:00-17:30", 4.3,
                  "TOC Ch4 图灵机 + UTM + 原始/μ-递归",
-                 "读 Ch4 + 顾实补全；看金小刚 L15；在线刷 Ch4 真题与机制自测卡（按 Lewis 5.2 三带 UTM 规范，避 p.37 互换勘误）+ 练格局/a^nb^nc^n Bug/递归对角线。",
+                 "读已精简定稿 Obsidian Ch4（已移出不考 RAM 汇编与逐位公式，并按 Lewis P238-239 补齐 μ-递归最小化严谨辨析）+ 顾实补全；看金小刚 L15；在线刷 Ch4 真题与机制自测卡（按 Lewis 5.2 三带 UTM 规范，避 p.37 互换勘误）+ 练格局/a^nb^nc^n Bug/递归对角线。",
                  [act_web("TOC 真题库 (Ch4)", "https://dou307.github.io/toc-exercises/#/bank", "exercise"), act_web("UTM/NTM 自测卡", "https://dou307.github.io/toc-exercises/#/cards", "exercise"), act_local("Obsidian TOC Ch4", "toc-obs-4"), act_local("顾实 Ch4 补全课件", "toc-gs-ch4"), act_local("17-27 分类英文详解(60p)", "toc-classified-60p"), act_zy("金小刚 L15 UTM+停机", "https://classroom.zju.edu.cn/livingroom?course_id=65571&sub_id=1453879", "41:18-89:00"), act_local("金小刚 Ch4.5-5 原版", "toc-jxg-ch45")], "must"),
             task("d08-os8", "os", "evening", "19:00-21:15", 2.2,
                  "OS 3 张双面 A4 初稿 V1 + 44 题",

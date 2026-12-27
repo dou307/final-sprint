@@ -210,6 +210,7 @@ SUBJECTS = [
             act_local("许海涛 L16 STP/4-6章补漏PPT", "cn-xht-l16"),
             act_local("一二的夏季考前14页突击", "cn-sprint-14p"),
             act_local("Obsidian Ch1-7 笔记 (Ch1)", "cn-obs-1"),
+            act_local("CN 笔记精简清单与恢复说明", "cn-obs-trim-log"),
         ],
     },
     {
@@ -287,7 +288,7 @@ SUBJECTS = [
             {"tier": "追更P0", "title": "沈睿 86924 L16（12-29 期末总复习删节表 + 阶段测四讲评）", "ts": "12-29 开课后", "url": "https://classroom.zju.edu.cn/livingroom?course_id=86924"},
         ],
         "weapons": [
-            act_web("Python 练习站 (501全量题库)", "https://dou307.github.io/py-exercises/", "exercise"),
+            act_web("Python 练习站 (500题·366理论+134编程)", "https://dou307.github.io/py-exercises/", "exercise"),
             act_web("沈睿历年阶段测四·理论 (42)", "https://dou307.github.io/py-exercises/#/source/cc98_sr_s4_theory", "exercise"),
             act_web("沈睿历年阶段测四·实验 (5)", "https://dou307.github.io/py-exercises/#/source/cc98_exp_sr_s4", "exercise"),
             act_web("70分理论全真仿真", "https://dou307.github.io/py-exercises/#/exam/theory", "exercise"),
@@ -298,6 +299,7 @@ SUBJECTS = [
             act_local("考情考纲全解", "py-guide"),
             act_local("沈睿历年阶段测四全汇总", "py-s4"),
             act_local("mbq 29页理论笔记 PDF", "py-mbq-29p"),
+            act_local("Python 笔记精简清单与恢复说明", "py-obs-trim-log"),
         ],
     },
     {
@@ -447,7 +449,7 @@ DAYS = [
                  [act_local("Obsidian OS Ch3", "os-obs-3"), act_local("Obsidian OS Ch4", "os-obs-4"), act_web("OS Ch3 刷题", "https://dou307.github.io/os-exercises/#/ch/3", "exercise"), act_web("OS Ch4 刷题", "https://dou307.github.io/os-exercises/#/ch/4", "exercise")], "core"),
             task("d02-py1", "py", "evening", "21:10-22:40", 1.5,
                  "Python 补章：Ch6 函数 + Ch7 文件异常 + Ch8 OOP",
-                 "读 Ch6-8 与易错清单：可变默认参数、r/w/a/with open、try-except-else-finally、__init__/self、冒泡/选择/二分。",
+                 "读已精简定稿 Obsidian Ch6-8（2,882→2,799 行，0 断链）与易错清单：可变默认参数、r/w/a/with open、try-except-else-finally、__init__/self、冒泡/选择/二分；练习站已升级至 500 题（34 题归正、第 7-8 章 0 编程题、22 题按需显示浙大口径提醒）。",
                  [act_local("Obsidian Py Ch6", "py-obs-6"), act_local("Obsidian Py Ch7", "py-obs-7"), act_local("Obsidian Py Ch8", "py-obs-8"), act_local("Py 高频易错清单", "py-obs-cheat")], "core"),
             task("d02-sync", "cv", "evening", "22:45-23:55", 1.1,
                  "追更 CV L15 考纲 + 毛概选择 3-4 章",

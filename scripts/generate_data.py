@@ -445,7 +445,7 @@ DAYS = [
                  [act_zy("S3 本届L04 Harris", "https://classroom.zju.edu.cn/livingroom?course_id=88322&sub_id=1997451", "67:25-96:00"), act_local("Obsidian CV Ch4 Harris/SIFT", "cv-obs-4"), act_local("Obsidian CV Ch5 拼接/RANSAC", "cv-obs-5"), act_local("04a Harris 补缺课件", "cv-harris-04a"), act_local("零基础速通讲义", "cv-causal"), act_local("真题满分详解", "cv-solutions")], "must"),
             task("d02-os2", "os", "evening", "19:00-21:00", 2.0,
                  "OS Ch3 进程 + Ch4 线程（59 题）",
-                 "读已精简定稿 Obsidian OS Ch3-4（189 图零丢失）；刷浙大 Ch3-4 全 34 题 + 王道 Ch3(15含多空2)+Ch4(10)（线上已升级至 1037 题，解析区按需显示 89 题浙大口径提醒、306 笔记锚点已同步）。",
+                 "读已精简定稿 Obsidian OS Ch3-4（189 图零丢失）；刷浙大 Ch3-4 全 34 题 + 王道 Ch3(15含多空2)+Ch4(10)（线上已升级至 ?v=20261228-2 / 1037 题，89 题按需显示浙大口径提醒、306 笔记锚点同步、按章视角零跨章标题且 282 浙大题已逐题复核归章）。",
                  [act_local("Obsidian OS Ch3", "os-obs-3"), act_local("Obsidian OS Ch4", "os-obs-4"), act_web("OS Ch3 刷题", "https://dou307.github.io/os-exercises/#/ch/3", "exercise"), act_web("OS Ch4 刷题", "https://dou307.github.io/os-exercises/#/ch/4", "exercise")], "core"),
             task("d02-py1", "py", "evening", "21:10-22:40", 1.5,
                  "Python 补章：Ch6 函数 + Ch7 文件异常 + Ch8 OOP",

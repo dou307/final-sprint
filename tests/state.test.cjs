@@ -25,6 +25,35 @@ test("postpone and undo restore the effective date", () => {
   assert.equal(State.getTasksForDate(schedule, state, schedule.days[0].date).some((item) => item.id === task.id), true);
 });
 
+test("stale postponements superseded by schedule rebaseline do not pull tasks backwards", () => {
+  const rebaselinedDay = schedule.days.find((d) => d.date === "2026-12-29");
+  assert.ok(rebaselinedDay, "expected 2026-12-29 in schedule");
+  const cn2 = rebaselinedDay.tasks.find((t) => t.id === "d01-cn2");
+  assert.ok(cn2, "expected d01-cn2 on 2026-12-29");
+
+  // Simulate pre-rebaseline localStorage where user postponed d01-cn2 from 12-27 to 12-28 (or 12-29)
+  let state = State.blankState();
+  state.postponed["d01-cn2"] = "2026-12-28";
+  assert.equal(State.getTasksForDate(schedule, state, "2026-12-28").some((t) => t.id === "d01-cn2"), false);
+  const on29 = State.getTasksForDate(schedule, state, "2026-12-29").find((t) => t.id === "d01-cn2");
+  assert.ok(on29, "d01-cn2 should stay on its official rebaselined date 2026-12-29");
+  assert.equal(on29.postponed, false);
+
+  // Equal targetDate === source.date is also superseded
+  state.postponed["d01-cn2"] = "2026-12-29";
+  const on29Equal = State.getTasksForDate(schedule, state, "2026-12-29").find((t) => t.id === "d01-cn2");
+  assert.ok(on29Equal);
+  assert.equal(on29Equal.postponed, false);
+
+  // Forward postponement after rebaseline (12-29 -> 12-30) continues to work normally
+  state = State.postponeTask(state, "d01-cn2", "2026-12-29");
+  assert.equal(State.getTasksForDate(schedule, state, "2026-12-29").some((t) => t.id === "d01-cn2"), false);
+  const on30 = State.getTasksForDate(schedule, state, "2026-12-30").find((t) => t.id === "d01-cn2");
+  assert.ok(on30);
+  assert.equal(on30.postponed, true);
+  assert.equal(on30.postponedFrom, "2026-12-29");
+});
+
 test("backlog move and restore are reversible", () => {
   let state = State.blankState();
   const task = schedule.days[0].tasks[1];
@@ -34,6 +63,27 @@ test("backlog move and restore are reversible", () => {
   state = State.restoreBacklog(state, task.id, schedule.days[1].date);
   assert.equal(State.getBacklog(schedule, state).length, 0);
   assert.equal(State.getTasksForDate(schedule, state, schedule.days[1].date).some((item) => item.id === task.id), true);
+
+  // Restoring a future task from backlog to an earlier date must work (and be undoable / postponable)
+  const futureDay = schedule.days.find((d) => d.date === "2027-01-01");
+  const futureTask = futureDay.tasks[0];
+  let pullState = State.moveToBacklog(State.blankState(), futureTask, futureDay.date);
+  pullState = State.restoreBacklog(pullState, futureTask.id, "2026-12-29");
+  assert.equal(State.getTasksForDate(schedule, pullState, futureDay.date).some((t) => t.id === futureTask.id), false);
+  const pulled = State.getTasksForDate(schedule, pullState, "2026-12-29").find((t) => t.id === futureTask.id);
+  assert.ok(pulled, "future task restored from backlog to an earlier date should appear on that date");
+  assert.equal(pulled.postponed, true);
+  assert.equal(pulled.postponedFrom, futureDay.date);
+
+  // Postponing a pulled-earlier task shifts it forward by 1 day cleanly
+  pullState = State.postponeTask(pullState, futureTask.id, "2026-12-29");
+  assert.equal(State.getTasksForDate(schedule, pullState, "2026-12-29").some((t) => t.id === futureTask.id), false);
+  assert.equal(State.getTasksForDate(schedule, pullState, "2026-12-30").some((t) => t.id === futureTask.id), true);
+
+  // Undo returns it to its original future date
+  pullState = State.undoPostpone(pullState, futureTask.id);
+  assert.equal(State.getTasksForDate(schedule, pullState, "2026-12-30").some((t) => t.id === futureTask.id), false);
+  assert.equal(State.getTasksForDate(schedule, pullState, futureDay.date).some((t) => t.id === futureTask.id), true);
 });
 
 test("custom task add and delete", () => {
@@ -109,14 +159,32 @@ test("subtask completion uses the shared completed map", () => {
 });
 
 test("cross-device merge is deterministic and preserves independent progress", () => {
-  const left = State.logFocus(State.toggleCompletion(State.blankState(), "a", true), "cn", 25, "2026-12-27");
-  const right = State.logFocus(State.toggleCompletion(State.blankState(), "b", true), "cn", 40, "2026-12-27");
+  let left = State.logFocus(State.toggleCompletion(State.blankState(), "a", true), "cn", 25, "2026-12-27");
+  let right = State.logFocus(State.toggleCompletion(State.blankState(), "b", true), "cn", 40, "2026-12-27");
+  left.postponed.x = "2026-12-29";
+  right.postponed.x = "2026-12-30";
+  left.rescheduled.y = "2026-12-30";
+  right.rescheduled.y = "2026-12-29";
+  left.deletedCustom.c1 = true;
+  right.deletedCustom.c1 = false;
   const one = State.mergeStates(left, right);
   const two = State.mergeStates(right, left);
   assert.deepEqual(one, two);
   assert.equal(one.completed.a, true);
   assert.equal(one.completed.b, true);
   assert.equal(one.focusMinutes.cn, 40);
+  assert.equal(one.postponed.x, "2026-12-30");
+  assert.equal(one.rescheduled.y, "2026-12-30");
+  assert.equal(one.deletedCustom.c1, true);
+});
+
+test("invalid calendar dates are rejected in importState, restoreBacklog, and postponeTask", () => {
+  assert.throws(() => State.importState({ version: 1, rescheduled: { x: "2026-02-30" } }), /非法日期/);
+  assert.throws(() => State.importState({ version: 1, rescheduled: { x: "2026-12-32" } }), /非法日期/);
+  assert.throws(() => State.importState({ version: 1, postponed: { x: "2026-02-30" } }), /非法日期/);
+  assert.throws(() => State.restoreBacklog(State.blankState(), "d01-cn2", "2026-02-30"), /目标日期无效/);
+  assert.throws(() => State.postponeTask(State.blankState(), "d01-cn2", "2026-12-29", "2026-12-32"), /延期日期无效/);
+  assert.throws(() => State.postponeTask(State.blankState(), "d01-cn2", "2026-02-30"), /延期日期无效/);
 });
 
 test("cross-device merge chooses the newest order and slot records deterministically", () => {

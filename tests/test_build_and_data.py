@@ -49,6 +49,38 @@ class BuildAndDataTests(unittest.TestCase):
         self.assertIn("END:VCALENDAR", ics)
         self.assertGreater(ics.count("BEGIN:VEVENT"), 5)
 
+    def test_subtask_clock_consistency_gate(self):
+        base = json.loads((ROOT / "data" / "schedule.json").read_text(encoding="utf-8"))
+        with tempfile.TemporaryDirectory() as td:
+            p = Path(td) / "schedule.json"
+            # 1) Subtask outside parent clock window is rejected
+            bad_out = json.loads(json.dumps(base))
+            bad_out["days"][2]["tasks"][0]["subtasks"][0]["time"] = "22:50-23:30"
+            p.write_text(json.dumps(bad_out, ensure_ascii=False), encoding="utf-8")
+            self.assertTrue(any("outside parent" in e for e in build.verify_schedule_json(p)))
+            # 2) Unscheduled ('选刷') task with fixed clock subtask is rejected
+            bad_flex = json.loads(json.dumps(base))
+            extra_task = next(t for t in bad_flex["days"][2]["tasks"] if t.get("tier") == "extra")
+            extra_task["subtasks"][0]["time"] = "22:00-23:00"
+            p.write_text(json.dumps(bad_flex, ensure_ascii=False), encoding="utf-8")
+            self.assertTrue(any("must not have clock subtask" in e for e in build.verify_schedule_json(p)))
+            # 3) Overlapping subtasks within parent window are rejected
+            bad_ov = json.loads(json.dumps(base))
+            bad_ov["days"][2]["tasks"][0]["subtasks"][0]["time"] = "14:00-15:30"
+            bad_ov["days"][2]["tasks"][0]["subtasks"][1]["time"] = "15:00-16:00"
+            p.write_text(json.dumps(bad_ov, ensure_ascii=False), encoding="utf-8")
+            self.assertTrue(any("Overlapping" in e for e in build.verify_schedule_json(p)))
+            # 4) Out-of-range hours/minutes and reversed clock spans are rejected on both parent and subtask
+            for bad_span in ("25:00-26:00", "18:60-19:00", "18:00-17:00", "24:01-24:30"):
+                bad_clock = json.loads(json.dumps(base))
+                bad_clock["days"][2]["tasks"][0]["subtasks"][0]["time"] = bad_span
+                p.write_text(json.dumps(bad_clock, ensure_ascii=False), encoding="utf-8")
+                self.assertTrue(any("Invalid subtask clock span" in e for e in build.verify_schedule_json(p)), bad_span)
+            bad_parent = json.loads(json.dumps(base))
+            bad_parent["days"][2]["tasks"][0]["time"] = "00:00-26:00"
+            p.write_text(json.dumps(bad_parent, ensure_ascii=False), encoding="utf-8")
+            self.assertTrue(any("Invalid parent clock span" in e for e in build.verify_schedule_json(p)))
+
     @classmethod
     def setUpClass(cls):
         build.main()

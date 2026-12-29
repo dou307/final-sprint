@@ -88,6 +88,26 @@ def scan_public_repo() -> list[str]:
     return findings
 
 
+CLOCK_SPAN_RE = re.compile(r"^(\d{1,2}):(\d{2})\s*-\s*(\d{1,2}):(\d{2})$")
+
+
+def parse_clock_span(text: str) -> tuple[int, int] | None:
+    """Return (start_min, end_min) for a valid HH:MM-HH:MM span, or (-1, -1) if shaped like a clock span but invalid, or None if not a clock span."""
+    m = CLOCK_SPAN_RE.match(str(text or "").strip())
+    if not m:
+        return None
+    h1, m1, h2, m2 = (int(m.group(i)) for i in (1, 2, 3, 4))
+    start_ok = 0 <= h1 <= 23 and 0 <= m1 <= 59
+    end_ok = (0 <= h2 <= 23 and 0 <= m2 <= 59) or (h2 == 24 and m2 == 0)
+    if not (start_ok and end_ok):
+        return (-1, -1)
+    start = h1 * 60 + m1
+    end = h2 * 60 + m2
+    if end <= start:
+        return (-1, -1)
+    return (start, end)
+
+
 def verify_schedule_json(path: Path) -> list[str]:
     errors: list[str] = []
     data = json.loads(path.read_text(encoding="utf-8"))
@@ -110,6 +130,26 @@ def verify_schedule_json(path: Path) -> list[str]:
             for a in t.get("actions", []):
                 if a.get("kind") in {"web", "exercise", "zhiyun"} and not str(a.get("url", "")).startswith("https://"):
                     errors.append(f"Non-HTTPS external url in {tid}: {a.get('url')}")
+            parent_span = parse_clock_span(t.get("time", ""))
+            if parent_span == (-1, -1):
+                errors.append(f"Invalid parent clock span in {tid}: {t.get('time')}")
+                parent_span = None
+            prev_end: int | None = None
+            for sub in t.get("subtasks", []):
+                sub_span = parse_clock_span(sub.get("time", ""))
+                if sub_span is None:
+                    continue
+                if sub_span == (-1, -1):
+                    errors.append(f"Invalid subtask clock span in {tid}/{sub.get('id')}: {sub.get('time')}")
+                    continue
+                if parent_span is None:
+                    errors.append(f"Unscheduled task {tid} must not have clock subtask time in {sub.get('id')}: {sub.get('time')}")
+                else:
+                    if sub_span[0] < parent_span[0] or sub_span[1] > parent_span[1]:
+                        errors.append(f"Subtask time {sub.get('time')} outside parent {t.get('time')} in {tid}/{sub.get('id')}")
+                    if prev_end is not None and sub_span[0] < prev_end:
+                        errors.append(f"Overlapping/out-of-order subtask time {sub.get('time')} in {tid}/{sub.get('id')}")
+                    prev_end = sub_span[1]
     return errors
 
 

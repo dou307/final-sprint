@@ -89,6 +89,7 @@ def scan_public_repo() -> list[str]:
 
 
 CLOCK_SPAN_RE = re.compile(r"^(\d{1,2}):(\d{2})\s*-\s*(\d{1,2}):(\d{2})$")
+OVER_60_MMSS_RE = re.compile(r"(?<!:)\b(?:[6-9]\d|1\d\d):\d{2}\b(?!:)")
 
 
 def parse_clock_span(text: str) -> tuple[int, int] | None:
@@ -110,11 +111,19 @@ def parse_clock_span(text: str) -> tuple[int, int] | None:
 
 def verify_schedule_json(path: Path) -> list[str]:
     errors: list[str] = []
-    data = json.loads(path.read_text(encoding="utf-8"))
+    raw_text = path.read_text(encoding="utf-8")
+    data = json.loads(raw_text)
     if len(data.get("days", [])) != 20:
         errors.append(f"Expected 20 days, got {len(data.get('days', []))}")
+    for m in OVER_60_MMSS_RE.finditer(raw_text):
+        errors.append(f"Disallowed >=60-minute MM:SS timestamp found in schedule.json: {m.group(0)!r} (use '回放 HH:MM:SS')")
     seen_ids: set[str] = set()
     subject_ids = {s["id"] for s in data.get("subjects", [])}
+    for subj in data.get("subjects", []):
+        for v in subj.get("videos", []):
+            ts = str(v.get("ts", ""))
+            if re.search(r"(?<!:)\b\d{1,3}:\d{2}\b(?!:)", ts):
+                errors.append(f"Unnormalized video ts in subject {subj.get('id')}: {ts!r} (use '回放 HH:MM:SS')")
     for day in data.get("days", []):
         for t in day.get("tasks", []):
             tid = t.get("id")
@@ -130,10 +139,21 @@ def verify_schedule_json(path: Path) -> list[str]:
             for a in t.get("actions", []):
                 if a.get("kind") in {"web", "exercise", "zhiyun"} and not str(a.get("url", "")).startswith("https://"):
                     errors.append(f"Non-HTTPS external url in {tid}: {a.get('url')}")
+                if a.get("kind") == "zhiyun":
+                    ts = str(a.get("ts", ""))
+                    if re.search(r"(?<!:)\b\d{1,3}:\d{2}\b(?!:)", ts):
+                        errors.append(f"Unnormalized zhiyun action ts in {tid}: {ts!r}")
             parent_span = parse_clock_span(t.get("time", ""))
             if parent_span == (-1, -1):
                 errors.append(f"Invalid parent clock span in {tid}: {t.get('time')}")
                 parent_span = None
+            elif parent_span is not None:
+                span_hours = (parent_span[1] - parent_span[0]) / 60.0
+                declared_hours = float(t.get("hours", 0))
+                if abs(span_hours - declared_hours) > 0.15:
+                    errors.append(
+                        f"Task {tid} hours={declared_hours} mismatches clock span {t.get('time')} ({span_hours:.2f}h)"
+                    )
             prev_end: int | None = None
             for sub in t.get("subtasks", []):
                 sub_span = parse_clock_span(sub.get("time", ""))

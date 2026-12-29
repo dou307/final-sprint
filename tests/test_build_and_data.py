@@ -80,6 +80,18 @@ class BuildAndDataTests(unittest.TestCase):
             bad_parent["days"][2]["tasks"][0]["time"] = "00:00-26:00"
             p.write_text(json.dumps(bad_parent, ensure_ascii=False), encoding="utf-8")
             self.assertTrue(any("Invalid parent clock span" in e for e in build.verify_schedule_json(p)))
+            # 5) Hours mismatching fixed clock span (>0.15h) is rejected
+            bad_hours = json.loads(json.dumps(base))
+            bad_hours["days"][2]["tasks"][0]["hours"] = 1.0
+            p.write_text(json.dumps(bad_hours, ensure_ascii=False), encoding="utf-8")
+            self.assertTrue(any("mismatches clock span" in e for e in build.verify_schedule_json(p)))
+            # 6) Disallowed >=60-minute MM:SS video timestamps and unnormalized video ts are rejected
+            bad_ts = json.loads(json.dumps(base))
+            bad_ts["subjects"][0]["videos"][0]["ts"] = "07:00-64:00"
+            p.write_text(json.dumps(bad_ts, ensure_ascii=False), encoding="utf-8")
+            errs = build.verify_schedule_json(p)
+            self.assertTrue(any("Disallowed >=60-minute MM:SS" in e for e in errs))
+            self.assertTrue(any("Unnormalized video ts" in e for e in errs))
 
     @classmethod
     def setUpClass(cls):

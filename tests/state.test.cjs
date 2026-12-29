@@ -258,8 +258,16 @@ test("taskDurationMinutes and formatClock derive exact task durations", () => {
   assert.equal(State.taskDurationMinutes({ hours: 0.5, time: "22:45-23:45" }), 30);
   assert.equal(State.taskDurationMinutes({ hours: 0, time: "13:15-15:45" }), 150);
   assert.equal(State.taskDurationMinutes({ hours: 0, time: "22:50-24:00" }), 70);
+  assert.equal(State.taskDurationMinutes({ hours: 0, time: "23:30-00:30" }), 60);
+  assert.equal(State.taskDurationMinutes({ hours: 0, time: "07:00-64:00" }, 25), 25);
+  assert.equal(State.taskDurationMinutes({ hours: 0, time: "25:00-26:00" }, 25), 25);
   assert.equal(State.taskDurationMinutes({ hours: 0, time: "机动" }, 45), 45);
   assert.equal(State.taskDurationMinutes({ hours: 10 }), 480);
+
+  assert.equal(State.addDays("2026-12-31", 1), "2027-01-01");
+  assert.equal(State.addDays("2027-01-01", -1), "2026-12-31");
+  assert.equal(State.addDays("2024-02-28", 1), "2024-02-29");
+  assert.throws(() => State.addDays("2026-02-30", 1), /基准日期无效/);
 
   assert.equal(State.formatClock(0), "00:00");
   assert.equal(State.formatClock(25 * 60), "25:00");

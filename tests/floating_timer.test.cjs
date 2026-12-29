@@ -107,3 +107,50 @@ test("task duration keeps fixed 25 minute fallback", () => {
   assert.equal(state.taskDurationMinutes({ hours: 0, time: "机动" }, 25), 25);
   assert.equal(state.taskDurationMinutes({ hours: 0, time: "14:00-14:40" }, 25), 40);
 });
+
+test("shanghaiToday resolves Asia/Shanghai calendar date across UTC midnight", () => {
+  assert.equal(timer.shanghaiToday(new Date("2026-12-29T15:59:59Z")), "2026-12-29");
+  assert.equal(timer.shanghaiToday(new Date("2026-12-29T16:00:01Z")), "2026-12-30");
+  assert.equal(timer.shanghaiToday(new Date("2026-12-31T16:30:00Z")), "2027-01-01");
+});
+
+test("pause and finish accumulate elapsed focus seconds accurately without double-counting", () => {
+  let fakeNow = 1_700_000_000_000;
+  const realNow = Date.now;
+  Date.now = () => fakeNow;
+  const logged = [];
+  try {
+    const ctrl = timer.mount({
+      role: "hub",
+      source: "hub",
+      onConsumeEvents: ({ focusEvents }) => logged.push(...focusEvents),
+    });
+    ctrl.focusTask({
+      id: "t-acc",
+      title: "累计测试",
+      subject: "cn",
+      subjectShort: "CN",
+      subjectColor: "#2563eb",
+      minutes: 25,
+    });
+    // focusTask auto-starts; run 3 minutes (180s), then pause
+    fakeNow += 180_000;
+    ctrl.pause();
+    const afterPause = ctrl.getSnapshot();
+    assert.equal(afterPause.running, false);
+    assert.equal(afterPause.seconds, 1320);
+    assert.equal(afterPause.accumulatedSeconds, 180);
+    assert.equal(logged.length, 0);
+
+    // Resume and run another 2 minutes (120s), then finish -> single event with exact 5m (not 8m!)
+    ctrl.start();
+    fakeNow += 120_000;
+    ctrl.finish();
+    assert.equal(logged.length, 1);
+    assert.equal(logged[0].minutes, 5);
+    assert.equal(logged[0].date, timer.shanghaiToday());
+    ctrl.destroy();
+  } finally {
+    Date.now = realNow;
+  }
+});

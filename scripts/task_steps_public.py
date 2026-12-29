@@ -230,10 +230,15 @@ PUBLIC_TASK_STEPS = {
       {
         "id": "d02-py1-s3",
         "time": "22:40-22:50",
-        "text": "速扫《考前速查与高频易错清单》，记牢可变默认参数、sort/update 返回 None 与异常 else/finally 执行序。"
+        "text": "速扫《考前速查与高频易错清单》与《Python 精简课件必看索引》，记牢可变默认参数、sort/update 返回 None 与异常 else/finally 执行序。"
+      },
+      {
+        "id": "d02-py1-u1",
+        "time": "12-29新错题",
+        "text": "复盘阶段测四理论 6 道本人新错题（r+ 可读写、dict(Jan=31) 复发坑、len(set)、'x' 抛 FileExistsError、可变默认参数 def app(L=[])、s3 != None）；确认沈睿 L16 实锤不考手写排序与 __main__、OOP 仅阅读级。"
       }
     ],
-    "check": "本人 PTA 历史 18 错题清零，核实 12-29 官方考试须知与复习指导范围。"
+    "check": "本人 PTA 历史错题与阶段测四 6 道新错题清零，核实 12-29 官方考试须知与复习指导范围。"
   },
   "d02-sync": {
     "subtasks": [
@@ -378,7 +383,7 @@ PUBLIC_TASK_STEPS = {
       {
         "id": "d04-cn5-s2",
         "time": "09:00-09:55",
-        "text": "精读 Ch5 后半（跳过 +3 MSS 与 BBR）：Jacobson RTT 估算（α 乘旧 SRTT！）、流量控制与 rwnd、Nagle 算法与糊涂窗口综合征 SWS、TCP Tahoe vs Reno 拥塞控制（慢启动/拥塞避免/快重传/快恢复）、超时 vs 3-dup-ACK 口径。"
+        "text": "精读 Ch5 后半（跳过 BBR/CUBIC/QUIC）：Jacobson RTT 估算（α 乘旧 SRTT！）、流量控制与 rwnd、Nagle 算法与糊涂窗口综合征 SWS、TCP Tahoe vs Reno 拥塞控制（慢启动/拥塞避免/快重传/快恢复）、超时 vs 3-dup-ACK 口径。"
       },
       {
         "id": "d04-cn5-s3",
@@ -389,10 +394,15 @@ PUBLIC_TASK_STEPS = {
         "id": "d04-cn5-s4",
         "time": "11:20-11:30",
         "text": "复盘 RTT 与 Reno 锯齿图错题，手算一遍未发满整窗不 +1 场景。"
+      },
+      {
+        "id": "d04-cn5-u1",
+        "time": "12-29口径修正",
+        "text": "按 12-29 命题人高艺 L16 官方复习 PPT 第 137 页校准 TCP Reno：收到 3-dup-ACK 先暂设 cwnd = ssthresh + 3 MSS（如 6+3=9 MSS）进入快速恢复，完整 ACK 到达后回到 ssthresh（6 MSS），超时回 1 MSS。"
       }
     ],
     "check": "Ch5 全清；TCP 拥塞窗口逐轮手算与 Jacobson RTT 计算 100% 准确。",
-    "trap": "三大高频坑：Jacobson 公式用 α·SRTT_old + (1-α)·R；未发满整窗 cwnd 不加 1；Reno 超时归 1 MSS、3 次重复 ACK 减半。"
+    "trap": "三大高频坑：Jacobson 用 α·SRTT_old + (1-α)·R；未发满整窗 cwnd 不加 1；高艺 p.137 Reno 3-dup-ACK 暂设 ssthresh+3 MSS、完整 ACK 后回 ssthresh、超时归 1 MSS。"
   },
   "d04-cv4": {
     "subtasks": [
@@ -583,9 +593,14 @@ PUBLIC_TASK_STEPS = {
         "id": "d05-bs-ddl-s2",
         "time": "22:40-23:00",
         "text": "上传至学在浙大并刷新页面确认状态为「已交」（23:59 截止）。"
+      },
+      {
+        "id": "d05-bs-ddl-u1",
+        "time": "紧急硬DDL",
+        "text": "同步登录学在浙大提交 Python《考试须知》作业（12-31 23:59 截止，计平时作业分！）：回复「我已阅读考试须知，知晓考试时间，并会遵守考试纪律」。"
       }
     ],
-    "check": "B/S 性能对比作业确认提交成功。"
+    "check": "B/S 性能对比作业与 Python《考试须知》两项 12-31 硬 DDL 均已提交成功。"
   },
   "d06-cn67": {
     "subtasks": [
@@ -1083,9 +1098,14 @@ PUBLIC_TASK_STEPS = {
         "id": "d11-cv-patch-s2",
         "time": "14:00-15:15",
         "text": "精背《01 期末核心备考指南》与《2022 核心背诵 17 页》高频概念简答：Marr 视觉三层次、格式塔分组、边缘 4 不连续、Canny 5 步、SIFT 4 步、Bias-Variance、BN 初衷、CNN vs RNN vs GNN vs Transformer。"
+      },
+      {
+        "id": "d11-cv-patch-u1",
+        "time": "新课件巩固",
+        "text": "直刷《17_训练技巧TrainingTips_精简版.pptx》（21 页），对照 Obsidian Ch10 / 考前速查背牢 BN 测试期滑动平均公式 μ̄ ← p·μ̄ + (1-p)·μ^t 与 ICS 实验否定 vs Changing Landscape 青霉素辨析。"
       }
     ],
-    "check": "91 题错题清零；高频简答踩分点口头抽背过关。"
+    "check": "91 题错题清零；高频简答与 17_TrainingTips 核心公式口头抽背过关。"
   },
   "d11-os-warm2": {
     "subtasks": [
@@ -1480,16 +1500,21 @@ PUBLIC_TASK_STEPS = {
         "id": "d16-toc-sprint1-u1",
         "time": "增量补充",
         "text": "用 60p《17-27 考点分类英文详解》补齐 17–20 全解与 25–26 图灵班 Ch2–Ch5 精华；按速查手册第五节跳过超纲页 p.49 与 p.58–59 部分判断（留 p.50），避开 p.46 漏印上划线、p.37 带1/2互换及 24–25 民间卷 3 处硬错。"
+      },
+      {
+        "id": "d16-toc-sprint1-u2",
+        "time": "12-29新真题",
+        "text": "加刷 12-29 结课三套新真题：郑乾 Quiz 3（22 题，重点前 18 题 + Q21-Q22，跳过 Q19-Q20 复杂度拓展）、顾实 Quiz 2（10 道 Ch3-Ch5 硬核题）及 25-26 A 卷官方 10 页答案（第 7(b) 题 |x| 步截断归约模板）。"
       }
     ],
-    "check": "近十年 TOC 核心真题与 25–26 图灵班精华全部吃透，所有勘误陷阱已避开。"
+    "check": "近十年 TOC 核心真题与 12-29 结课三套新卷全部吃透，所有勘误陷阱已避开。"
   },
   "d16-toc-sprint2": {
     "subtasks": [
       {
         "id": "d16-toc-sprint2-s1",
         "time": "19:00-20:25",
-        "text": "白纸无提示默写 8 个原书必考英文定理证明骨架：① Lemma 3.4.1 (CFG↔PDA)；② 强版 CFL 泵引理 |vxy|≤n；③ Thm 5.7.2 (dovetailing)；④ Thm 5.7.4；⑤ 停机问题对角线；⑥ Rice 通用证法 M_e/M*/M**；⑦ 正则与 DFA 等价；⑧ 康托尔不可数对角线。"
+        "text": "白纸无提示默写 8 个原书必考定理证明骨架：① Lemma 3.4.1 (CFG↔PDA)；② 强版 CFL 泵引理 |vxy|≤n；③ Thm 5.7.2 (dovetailing)；④ Thm 5.7.4；⑤ 停机问题对角线；⑥ Rice 通用证法 M_e/M*/M**；⑦ 正则与 DFA 等价；⑧ 康托尔不可数对角线。"
       },
       {
         "id": "d16-toc-sprint2-s2",
@@ -1500,9 +1525,14 @@ PUBLIC_TASK_STEPS = {
         "id": "d16-toc-sprint2-s3",
         "time": "21:15-21:40",
         "text": "最后过一遍 6 处勘误红榜与 3/5/4 封闭性计数。"
+      },
+      {
+        "id": "d16-toc-sprint2-u1",
+        "time": "证明白名单",
+        "text": "12-29 顾实/郑乾双师官宣英文试卷允许中文作答、今年 6 道大题、大概率无多选题；按郑乾 L16 划横线白名单额外默过【多带↔单带 O(t(|x|+t)) 复杂度证明】与【无限制文法↔R.E. 等价性证明】。"
       }
     ],
-    "check": "原书证明骨架与 Ch5 归约模板无提示默通。"
+    "check": "原书证明白名单与 Ch5 归约模板无提示默通。"
   },
   "d16-py-os": {
     "subtasks": [
@@ -1690,10 +1720,15 @@ PUBLIC_TASK_STEPS = {
       {
         "id": "d18-os-ppt-s2",
         "time": "21:10-23:15",
-        "text": "汇总全部模考错题、公式、二/十六进制速查表、scause/satp 位域、磁盘四算法与变参 inode 模板，完整排进 6 面 A4 Word 稿（参考 THiNK & NoughtQ 布局）。"
+        "text": "汇总全部模考错题、公式、二/十六进制速查表、scause/satp 位域、磁盘四算法与变参 inode 模板，完整排进 6 面 A4 Word 稿（参考 THiNK & NoughtQ 布局与 6 面缩排蓝图）。"
+      },
+      {
+        "id": "d18-os-ppt-u1",
+        "time": "L30 A4补丁",
+        "text": "按 12-29 伍赛 L30 精要增补进 3 张 A4：面 2 WT/TAT/RT 显式定义；面 3 Timestamp-Ordering（R-TS/W-TS）4 行回滚判定公式 + Reusable Barrier；面 4-5 三段复合 EAT (401.2μs) 拆解；面 6 MBR vs VBR 与 128GB/8KB 最小 FAT 3 字节陷阱。"
       }
     ],
-    "check": "6 面 A4 终版内容全部入稿，明日上午即可定版导出 PDF。"
+    "check": "6 面 A4 终版内容（含 L30 补丁）全部入稿，明日上午即可定版导出 PDF。"
   },
   "d19-os-a4": {
     "subtasks": [

@@ -24,6 +24,7 @@ GENERIC_PATTERNS = [
     (re.compile(r"[A-Za-z]:/(?:desk|Users)", re.IGNORECASE), "Forward-slash absolute path leak"),
     (re.compile(r"教\d+-\d{3}"), "Exact classroom/exam room number leak"),
     (re.compile(r"座\s*\d+"), "Exact seat number leak"),
+    (re.compile("\u7389\u6cc9\u6559\u56db|\u7d2b\u91d1\u6e2f\u673a\u623f|\u8ba1\u7b97\u4e2d\u5fc3"), "Specific venue/building location leak"),
     (re.compile(r"(?:ghp|gho)_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}"), "GitHub token leak"),
 ]
 
@@ -104,13 +105,15 @@ def verify_schedule_json(path: Path) -> list[str]:
                 errors.append(f"Unknown subject {t.get('subject')} in task {tid}")
             if t.get("slot") not in {"morning", "afternoon", "evening"}:
                 errors.append(f"Invalid slot {t.get('slot')} in task {tid}")
+            if t.get("tier", "core") not in {"core", "extra"}:
+                errors.append(f"Invalid tier {t.get('tier')} in task {tid}")
             for a in t.get("actions", []):
                 if a.get("kind") in {"web", "exercise", "zhiyun"} and not str(a.get("url", "")).startswith("https://"):
                     errors.append(f"Non-HTTPS external url in {tid}: {a.get('url')}")
     return errors
 
 
-def verify_ics_crlf(path: Path) -> list[str]:
+def verify_ics_crlf(path: Path, disallow_location: bool = False) -> list[str]:
     errors: list[str] = []
     if not path.exists():
         return [f"Missing ICS file: {path.name}"]
@@ -122,6 +125,8 @@ def verify_ics_crlf(path: Path) -> list[str]:
         errors.append(f"{path.name}: contains non-CRLF line ending (bare CR/LF or double CR)")
     if not raw.endswith(b"\r\n"):
         errors.append(f"{path.name}: must end with CRLF")
+    if disallow_location and b"\nLOCATION:" in raw:
+        errors.append(f"{path.name}: public ICS must not expose LOCATION fields")
     return errors
 
 
@@ -150,7 +155,10 @@ def main() -> int:
     (DIST_DIR / ".nojekyll").write_text("", encoding="utf-8")
 
     schema_errors = verify_schedule_json(dist_data / "schedule.json")
-    ics_errors = verify_ics_crlf(DATA_DIR / "finals-2026-public.ics") + verify_ics_crlf(DIST_DIR / "finals-2026.ics")
+    ics_errors = (
+        verify_ics_crlf(DATA_DIR / "finals-2026-public.ics", disallow_location=True)
+        + verify_ics_crlf(DIST_DIR / "finals-2026.ics", disallow_location=True)
+    )
     for priv_ics in sorted(LOCAL_DIR.glob("*.ics")) if LOCAL_DIR.exists() else []:
         ics_errors.extend(verify_ics_crlf(priv_ics))
     leak_errors = scan_public_repo()

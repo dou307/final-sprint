@@ -75,6 +75,8 @@ def run_qa() -> int:
             page.wait_for_selector("sprint-floating-timer")
             assert page.locator(".calendar-cell:not(.placeholder)").count() == 20
             assert page.evaluate("() => getComputedStyle(document.querySelector('#calendarGrid')).gridTemplateColumns.split(' ').length") == 7
+            assert page.locator(".tier-zone.tier-core").is_visible()
+            assert page.locator(".tier-zone.tier-extra").is_visible()
             assert_no_overflow("desktop-light-today")
             page.screenshot(path=str(QA_DIR / "01_desktop_light_today.png"), full_page=False)
 
@@ -92,9 +94,9 @@ def run_qa() -> int:
             assert first_checkbox.is_checked()
             first_checkbox.click()
 
-            morning_cards = page.locator(".slot[data-slot='morning'] .task-card")
-            task_index = 1 if morning_cards.count() > 1 else 0
-            task_info = morning_cards.nth(task_index).evaluate(
+            core_cards = page.locator(".tier-zone.tier-core .task-card")
+            task_index = 0
+            task_info = core_cards.nth(task_index).evaluate(
                 """node => ({
                     id: node.dataset.taskId,
                     hours: Number(node.querySelector('.hours-badge')?.textContent || 0),
@@ -103,7 +105,7 @@ def run_qa() -> int:
             )
             task_minutes = page.evaluate("task => window.SprintState.taskDurationMinutes(task, 25)", task_info)
             expected_clock = f"{task_minutes // 60}:{task_minutes % 60:02d}:"
-            focus_button = morning_cards.nth(task_index).locator("[data-action='focus']")
+            focus_button = core_cards.nth(task_index).locator("[data-action='focus']")
             focus_button.click()
             page.wait_for_function("() => document.querySelector('sprint-floating-timer').shadowRoot.querySelector('.fs-panel')")
             assert timer(".fs-status.running").is_visible()
@@ -166,6 +168,9 @@ def run_qa() -> int:
 
             page.locator("a[data-view-link='subjects']").first.click()
             page.wait_for_selector(".subject-hero")
+            page.locator("#subjectTabs button[data-subject='cn']").click()
+            assert page.locator(".tier-card.tier-core").is_visible()
+            assert page.locator(".tier-card.tier-extra").is_visible()
             assert page.locator("sprint-floating-timer").is_visible()
             if timer(".fs-panel").count() == 0:
                 timer("[data-action='expand']").click()
@@ -200,7 +205,7 @@ def run_qa() -> int:
             mobile.goto(base_url, wait_until="networkidle")
             mobile.wait_for_selector(".task-card")
             mobile.wait_for_selector("sprint-floating-timer")
-            mobile.locator(".slot[data-slot='morning'] .task-card").nth(task_index).locator("[data-action='focus']").click()
+            mobile.locator(".tier-zone.tier-core .task-card").nth(task_index).locator("[data-action='focus']").click()
             mobile.wait_for_function("() => document.querySelector('sprint-floating-timer').shadowRoot.querySelector('.fs-panel')")
             assert_no_overflow("mobile-390-panel", mobile)
             mobile.screenshot(path=str(QA_DIR / "07_mobile_390_timer.png"), full_page=False)
@@ -234,7 +239,7 @@ def run_qa() -> int:
             child_timer("#fsTimerTaskSelect").select_option(index=0)
             child_timer("[data-action='adjust'][data-delta='5']").click()
             child_timer("[data-action='finish']").click()
-            task_id = page.locator(".slot[data-slot='morning'] .task-card").nth(task_index).get_attribute("data-task-id")
+            task_id = page.locator(".tier-zone.tier-core .task-card").nth(task_index).get_attribute("data-task-id")
             page.wait_for_function(
                 """taskId => {
                     const value = JSON.parse(localStorage.getItem('final-sprint-state-v1') || '{}');

@@ -64,10 +64,15 @@ test("reflection save keeps text", () => {
 });
 
 test("reorder task supports same-slot and cross-slot movement", () => {
-  const date = schedule.days[0].date;
+  const day = schedule.days.find((d) =>
+    d.tasks.filter((t) => t.slot === "morning" && t.tier !== "extra").length >= 2
+    && d.tasks.filter((t) => t.slot === "evening" && t.tier !== "extra").length >= 1,
+  );
+  assert.ok(day, "expected a day with >=2 morning and >=1 evening core tasks");
+  const date = day.date;
   const tasks = State.getTasksForDate(schedule, State.blankState(), date);
-  const morning = tasks.filter((task) => task.slot === "morning");
-  const evening = tasks.filter((task) => task.slot === "evening");
+  const morning = tasks.filter((task) => task.slot === "morning" && task.tier !== "extra");
+  const evening = tasks.filter((task) => task.slot === "evening" && task.tier !== "extra");
   assert.ok(morning.length >= 2);
   assert.ok(evening.length >= 1);
 
@@ -193,4 +198,32 @@ test("taskDurationMinutes and formatClock derive exact task durations", () => {
   assert.equal(State.formatClock(3599), "59:59");
   assert.equal(State.formatClock(3600), "1:00:00");
   assert.equal(State.formatClock(168 * 60), "2:48:00");
+});
+
+test("progressForDay separates core and extra tiers accurately", () => {
+  const sample = {
+    days: [
+      {
+        date: "2026-12-29",
+        tasks: [
+          { id: "c1", subject: "cn", slot: "afternoon", hours: 3.0, title: "core1", tier: "core" },
+          { id: "c2", subject: "cv", slot: "evening", hours: 2.5, title: "core2" },
+          { id: "e1", subject: "cn", slot: "evening", hours: 1.5, title: "extra1", tier: "extra" },
+        ],
+      },
+    ],
+  };
+  let s = State.blankState();
+  s = State.toggleCompletion(s, "c1", true);
+  s = State.addCustomTask(s, { date: "2026-12-29", subject: "os", slot: "evening", tier: "extra", hours: 1.0, title: "extra2" });
+  const p = State.progressForDay(sample, s, "2026-12-29");
+  assert.equal(p.coreTotalCount, 2);
+  assert.equal(p.coreDoneCount, 1);
+  assert.equal(p.coreTotalHours, 5.5);
+  assert.equal(p.coreDoneHours, 3.0);
+  assert.equal(p.extraTotalCount, 2);
+  assert.equal(p.extraDoneCount, 0);
+  assert.equal(p.extraTotalHours, 2.5);
+  assert.equal(p.totalCount, 4);
+  assert.equal(p.doneCount, 1);
 });

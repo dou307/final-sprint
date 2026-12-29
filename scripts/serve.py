@@ -13,8 +13,11 @@ import argparse
 import json
 import mimetypes
 import os
+import re
 import subprocess
 import sys
+import threading
+import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path, PurePosixPath
 from urllib.parse import parse_qs, quote, unquote, urlsplit
@@ -22,12 +25,182 @@ from urllib.parse import parse_qs, quote, unquote, urlsplit
 ROOT = Path(__file__).resolve().parent.parent
 LOCAL_DIR = ROOT / "local"
 DEFAULT_PORT = 8768
+TIMER_STATE_PATH = LOCAL_DIR / "timer-state.json"
+LOOPBACK_ORIGIN_RE = re.compile(r"^http://(127\.0\.0\.1|localhost)(:\d+)?$")
+TIMER_MAX_BODY = 65536
 
 ALLOWED_ORIGINS = {
     "https://dou307.github.io",
     "https://finals.yuhaodou307.cv",
     "https://garden.yuhaodou307.cv",
 }
+
+TIMER_SOURCES = {"hub", "cn", "os", "py", "toc", "subsite"}
+TIMER_MODES = {"task", "preset", "custom", "break"}
+TIMER_MAIN_FIELDS = {
+    "version", "updatedAt", "revision", "source", "mode", "preset",
+    "totalSeconds", "seconds", "running", "taskId", "taskTitle",
+    "taskMinutes", "subject", "subjectShort", "subjectColor", "logDate",
+    "accumulatedSeconds", "committedMinutes", "segmentStartMs", "endAtMs",
+    "soundEnabled",
+}
+TIMER_TASK_FIELDS = {"id", "time", "title", "subject", "subjectShort", "subjectColor", "minutes", "completed"}
+TIMER_EVENT_FIELDS = {"id", "subject", "date", "minutes", "taskId", "at"}
+TIMER_COMPLETION_FIELDS = {"id", "taskId", "completed", "at"}
+TIMER_LOCK = threading.Lock()
+
+
+def _finite_number(value, default=0, minimum=None, maximum=None):
+    try:
+        number = float(value)
+    except (TypeError, ValueError):
+        return default
+    if not (number == number and abs(number) != float("inf")):
+        return default
+    if minimum is not None:
+        number = max(minimum, number)
+    if maximum is not None:
+        number = min(maximum, number)
+    return int(number) if number.is_integer() else number
+
+
+def _clean_text(value, maximum=240):
+    if value is None:
+        return ""
+    return str(value).strip()[:maximum]
+
+
+def _clean_timer_item(item, fields):
+    if not isinstance(item, dict):
+        return None
+    result = {}
+    for key in fields:
+        if key not in item:
+            continue
+        value = item[key]
+        if key in {"id", "time", "title", "subject", "subjectShort", "subjectColor", "date", "taskId"}:
+            result[key] = _clean_text(value)
+        elif key in {"minutes"}:
+            result[key] = _finite_number(value, 0, 0, 28800)
+        elif key in {"at"}:
+            result[key] = _finite_number(value, 0, 0, 4102444800000)
+        elif key == "completed":
+            result[key] = bool(value)
+    return result
+
+
+def clean_timer_snapshot(raw):
+    """Return a bounded, JSON-safe v2 timer snapshot."""
+    if not isinstance(raw, dict):
+        raw = {}
+    result = {
+        "version": 2,
+        "updatedAt": _finite_number(raw.get("updatedAt"), 0, 0, 4102444800000),
+        "revision": _finite_number(raw.get("revision"), 0, 0, 2_147_483_647),
+        "source": _clean_text(raw.get("source") if raw.get("source") in TIMER_SOURCES else "subsite", 20),
+        "mode": _clean_text(raw.get("mode") if raw.get("mode") in TIMER_MODES else "preset", 20),
+        "preset": _finite_number(raw.get("preset"), 25, 1, 480),
+        "totalSeconds": _finite_number(raw.get("totalSeconds"), 1500, 60, 28800),
+        "seconds": _finite_number(raw.get("seconds"), 1500, 0, 28800),
+        "running": bool(raw.get("running")),
+        "taskId": _clean_text(raw.get("taskId"), 180),
+        "taskTitle": _clean_text(raw.get("taskTitle"), 240),
+        "taskMinutes": _finite_number(raw.get("taskMinutes"), 25, 1, 480),
+        "subject": _clean_text(raw.get("subject"), 80),
+        "subjectShort": _clean_text(raw.get("subjectShort"), 80),
+        "subjectColor": _clean_text(raw.get("subjectColor"), 32),
+        "logDate": _clean_text(raw.get("logDate"), 32),
+        "accumulatedSeconds": _finite_number(raw.get("accumulatedSeconds"), 0, 0, 28800),
+        "committedMinutes": _finite_number(raw.get("committedMinutes"), 0, 0, 480),
+        "segmentStartMs": _finite_number(raw.get("segmentStartMs"), 0, 0, 4102444800000),
+        "endAtMs": _finite_number(raw.get("endAtMs"), 0, 0, 4102444800000),
+        "soundEnabled": raw.get("soundEnabled") is not False,
+        "todayFocusMinutes": _finite_number(raw.get("todayFocusMinutes"), 0, 0, 28800),
+        "dayTasks": [],
+        "focusEvents": [],
+        "taskCompletions": [],
+    }
+    if isinstance(raw.get("dayTasks"), list):
+        result["dayTasks"] = [
+            item for item in (_clean_timer_item(value, TIMER_TASK_FIELDS) for value in raw["dayTasks"][:40])
+            if item and item.get("id")
+        ]
+    if isinstance(raw.get("focusEvents"), list):
+        result["focusEvents"] = [
+            item for item in (_clean_timer_item(value, TIMER_EVENT_FIELDS) for value in raw["focusEvents"][:64])
+            if item and item.get("id")
+        ]
+    if isinstance(raw.get("taskCompletions"), list):
+        result["taskCompletions"] = [
+            item for item in (_clean_timer_item(value, TIMER_COMPLETION_FIELDS) for value in raw["taskCompletions"][:64])
+            if item and item.get("id")
+        ]
+    return result
+
+
+def _lww_is_newer(left, right):
+    return (
+        _finite_number(left.get("updatedAt"), 0) > _finite_number(right.get("updatedAt"), 0)
+        or (
+            _finite_number(left.get("updatedAt"), 0) == _finite_number(right.get("updatedAt"), 0)
+            and _finite_number(left.get("revision"), 0) >= _finite_number(right.get("revision"), 0)
+        )
+    )
+
+
+def _merge_by_id(*collections, limit=64):
+    merged = {}
+    for collection in collections:
+        for item in collection or []:
+            item_id = item.get("id") if isinstance(item, dict) else None
+            if not item_id:
+                continue
+            old = merged.get(item_id)
+            if old is None or _finite_number(item.get("at"), 0) >= _finite_number(old.get("at"), 0):
+                merged[item_id] = item
+    return sorted(merged.values(), key=lambda item: (_finite_number(item.get("at"), 0), item.get("id", "")), reverse=True)[:limit]
+
+
+def merge_timer_snapshots(old_raw, new_raw):
+    old = clean_timer_snapshot(old_raw) if old_raw else None
+    new = clean_timer_snapshot(new_raw)
+    if not old:
+        return new
+    newer = new if _lww_is_newer(new, old) else old
+    merged = dict(old)
+    for field in TIMER_MAIN_FIELDS:
+        if field in newer:
+            merged[field] = newer[field]
+    merged["version"] = 2
+    if new.get("source") == "hub" or "dayTasks" not in old_raw:
+        if "dayTasks" in new_raw:
+            merged["dayTasks"] = new["dayTasks"]
+    else:
+        merged["dayTasks"] = old.get("dayTasks", [])
+    merged["focusEvents"] = _merge_by_id(old.get("focusEvents"), new.get("focusEvents"))
+    merged["taskCompletions"] = _merge_by_id(old.get("taskCompletions"), new.get("taskCompletions"))
+    old_focus_ids = {item.get("id") for item in old.get("focusEvents", [])}
+    new_focus_ids = {item.get("id") for item in new.get("focusEvents", [])}
+    if new.get("source") != "hub" and bool(new_focus_ids - old_focus_ids):
+        merged["todayFocusMinutes"] = max(old.get("todayFocusMinutes", 0), new.get("todayFocusMinutes", 0))
+    else:
+        merged["todayFocusMinutes"] = newer.get("todayFocusMinutes", old.get("todayFocusMinutes", 0))
+    return clean_timer_snapshot(merged)
+
+
+def read_timer_state():
+    try:
+        value = json.loads(TIMER_STATE_PATH.read_text(encoding="utf-8"))
+        return value if isinstance(value, dict) else None
+    except (OSError, ValueError, TypeError):
+        return None
+
+
+def write_timer_state(snapshot):
+    LOCAL_DIR.mkdir(parents=True, exist_ok=True)
+    temporary = TIMER_STATE_PATH.with_suffix(".json.tmp")
+    temporary.write_text(json.dumps(snapshot, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    os.replace(temporary, TIMER_STATE_PATH)
 
 
 def load_json_safe(path: Path, default):
@@ -142,13 +315,14 @@ def make_handler(static_dir: Path, port: int, quiet: bool = False):
         f"http://127.0.0.1:{port}",
         f"http://localhost:{port}",
     }
+    timer_origins = set(allowed_origins)
 
     class CompanionHandler(BaseHTTPRequestHandler):
         def log_message(self, format: str, *args) -> None:  # noqa: A002
             if not quiet:
                 super().log_message(format, *args)
 
-        def _origin_ok(self, require_for_mutation: bool = False) -> tuple[bool, str | None]:
+        def _origin_ok(self, path: str = "", require_for_mutation: bool = False) -> tuple[bool, str | None]:
             origin = self.headers.get("Origin")
             if not origin:
                 if require_for_mutation:
@@ -158,16 +332,25 @@ def make_handler(static_dir: Path, port: int, quiet: bool = False):
                         return False, None
                     return True, None
                 return True, None
-            if origin in allowed_origins:
+            active_origins = timer_origins if path in {"/api/timer", "/api/health"} else allowed_origins
+            if path in {"/api/timer", "/api/health"} and LOOPBACK_ORIGIN_RE.fullmatch(origin):
+                return True, origin
+            if origin in active_origins:
                 return True, origin
             return False, origin
 
         def _send_cors(self, origin: str | None) -> None:
-            if origin and origin in allowed_origins:
+            path = urlsplit(self.path).path
+            origin_allowed = origin in allowed_origins or (
+                path in {"/api/timer", "/api/health"} and bool(LOOPBACK_ORIGIN_RE.fullmatch(origin or ""))
+            )
+            if origin and origin_allowed:
                 self.send_header("Access-Control-Allow-Origin", origin)
                 self.send_header("Vary", "Origin")
                 self.send_header("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
                 self.send_header("Access-Control-Allow-Headers", "Content-Type")
+                if (self.headers.get("Access-Control-Request-Private-Network") or "").lower() == "true":
+                    self.send_header("Access-Control-Allow-Private-Network", "true")
 
         def _send_json(self, code: int, payload: dict, origin: str | None = None) -> None:
             raw = json.dumps(payload, ensure_ascii=False).encode("utf-8")
@@ -180,7 +363,8 @@ def make_handler(static_dir: Path, port: int, quiet: bool = False):
             self.wfile.write(raw)
 
         def do_OPTIONS(self) -> None:
-            ok, origin = self._origin_ok(require_for_mutation=True)
+            path = urlsplit(self.path).path
+            ok, origin = self._origin_ok(path, require_for_mutation=True)
             if not ok:
                 self._send_json(403, {"ok": False, "error": "Origin not allowed"})
                 return
@@ -194,7 +378,7 @@ def make_handler(static_dir: Path, port: int, quiet: bool = False):
             path = parsed.path
 
             if path.startswith("/api/"):
-                ok, origin = self._origin_ok()
+                ok, origin = self._origin_ok(path)
                 if not ok:
                     self._send_json(403, {"ok": False, "error": "Origin not allowed"})
                     return
@@ -213,6 +397,13 @@ def make_handler(static_dir: Path, port: int, quiet: bool = False):
                         },
                         origin,
                     )
+                    return
+
+                if path == "/api/timer":
+                    with TIMER_LOCK:
+                        raw_snapshot = read_timer_state()
+                        snapshot = clean_timer_snapshot(raw_snapshot) if raw_snapshot else None
+                    self._send_json(200, {"ok": True, "timer": snapshot}, origin)
                     return
 
                 if path == "/api/private-exams":
@@ -288,10 +479,37 @@ def make_handler(static_dir: Path, port: int, quiet: bool = False):
 
         def do_POST(self) -> None:
             parsed = urlsplit(self.path)
+            if parsed.path == "/api/timer":
+                ok, origin = self._origin_ok(parsed.path, require_for_mutation=True)
+                if not ok:
+                    self._send_json(403, {"ok": False, "error": "Origin not allowed"})
+                    return
+                length_text = self.headers.get("Content-Length") or "0"
+                try:
+                    length = int(length_text)
+                except ValueError:
+                    length = 0
+                if length <= 0 or length > TIMER_MAX_BODY:
+                    self._send_json(400, {"ok": False, "error": "Invalid request body"}, origin)
+                    return
+                try:
+                    body = json.loads(self.rfile.read(length).decode("utf-8"))
+                except (UnicodeDecodeError, ValueError, TypeError):
+                    self._send_json(400, {"ok": False, "error": "Invalid JSON"}, origin)
+                    return
+                if not isinstance(body, dict):
+                    self._send_json(400, {"ok": False, "error": "Timer payload must be an object"}, origin)
+                    return
+                incoming = clean_timer_snapshot(body)
+                with TIMER_LOCK:
+                    merged = merge_timer_snapshots(read_timer_state(), incoming)
+                    write_timer_state(merged)
+                self._send_json(200, {"ok": True, "timer": merged}, origin)
+                return
             if parsed.path not in {"/api/open", "/api/reveal"}:
                 self._send_json(404, {"ok": False, "error": "Unknown endpoint"})
                 return
-            ok, origin = self._origin_ok(require_for_mutation=True)
+            ok, origin = self._origin_ok(parsed.path, require_for_mutation=True)
             if not ok:
                 self._send_json(403, {"ok": False, "error": "Origin not allowed"})
                 return

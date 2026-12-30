@@ -88,6 +88,7 @@ def task(
     priority: str = "core",  # must | core | flex | ddl
     tag: str | None = None,
     tier: str = "core",  # core | extra
+    buffer: str | None = None,
 ) -> dict:
     extra = PUBLIC_TASK_STEPS.get(tid, {})
     return {
@@ -95,6 +96,7 @@ def task(
         "subject": subject,
         "slot": slot,
         "time": time_range,
+        "buffer": buffer or "",
         "hours": hours,
         "title": title,
         "detail": detail,
@@ -126,11 +128,12 @@ SUBJECTS = [
             "张正友标定必写 s.t. K > 1（4内参≥2张，5内参≥3张）",
             "BN 初衷：改变 Loss Landscape（ICS 已被实验否定，青霉素辨析），记测试期滑动平均 μ̄ ← p·μ̄ + (1-p)·μ^t；BP 只算梯度不更新参数",
             "补齐缺页：04b 原生 Harris Part1（已100%覆盖04a）+ BP 计算图 + Self-Attention/GNN + 12-28 新传 17_TrainingTips",
-            "12-28 L15 划纲定锤：恢复迭代 Lucas-Kanade 三步闭环；Graph Cuts 降非重点；目标检测锁死自然语言 4 点（R-CNN/Fast/Faster、IoU、YOLO 优缺点，不背符号）；桶形/枕形畸变答全透镜形状+光圈相对位置；12-30 L16 续追 Self-Attention 收尾",
+            "12-28 L15 + 12-30 L16 结课最终定锤：恢复迭代 LK 三步闭环、Graph Cuts 降非重点、目标检测锁死自然语言 4 点、畸变答透镜+光圈位置；L16 亲自补讲 CS231n 两道 BP 计算图原题（f(x,y,z)=(x+y)z 与 Sigmoid，定性为计算题、拟发钉钉群）；00:58:12 起 LMMs 仅作前沿了解；课后承诺数学推导会给起始公式与条件、不考刁钻偏题；平时作业尽量 01-08 14:00 考前经校内 FTP 交齐",
         ],
         "exerciseUrl": None,
         "videos": [
             {"tier": "S0", "title": "88322 L15 本届 12-28 官方逐章划重点 + Self-Attention 续讲", "ts": "07:31-76:54 / 77:40-98:11", "url": "https://classroom.zju.edu.cn/livingroom?course_id=88322&sub_id=2015749"},
+            {"tier": "S0b", "title": "88322 L16 本届 12-30 结课（Self-Attention收尾 + CS231n BP计算图两原题 + TrainingTips + 作业/推导口头承诺）", "ts": "02:50-26:39 / 26:39-34:53 / 35:06-58:09 / 93:38-97:30", "url": "https://classroom.zju.edu.cn/livingroom?course_id=88322&sub_id=2017014"},
             {"tier": "S1", "title": "75059 L14 潘纲全书逐章复习提纲与避坑", "ts": "07:00-64:00", "url": "https://classroom.zju.edu.cn/livingroom?course_id=75059&sub_id=1815199"},
             {"tier": "S2", "title": "75059 L16 潘纲期末答疑（全书必考推导逐题拆解）", "ts": "79:00-106:00", "url": "https://classroom.zju.edu.cn/livingroom?course_id=75059&sub_id=1819046"},
             {"tier": "S3", "title": "88322 L04 本届 Harris 角点推导与自动尺度选择补缺", "ts": "67:25-96:00", "url": "https://classroom.zju.edu.cn/livingroom?course_id=88322&sub_id=1997451"},
@@ -148,6 +151,9 @@ SUBJECTS = [
             act_local("04a Harris 精简版 PPT", "cv-trim-04a"),
             act_local("16_Self-Attention 精简版 PPT", "cv-trim-16"),
             act_local("17_TrainingTips 精简版 PPT (21页)", "cv-trim-17"),
+            act_local("CV 本届 L16 结课纪要与作业/BP/推导要求 (12-30)", "cv-l16-recap"),
+            act_local("CV 88322 L16 12张核心截图 (含BP两原题)", "cv-l16-imgs"),
+            act_local("CV 平时作业 FTP 规则与实用参考", "cv-ref"),
             act_local("CV 原版完整课件目录 (19份留档)", "cv-slides-dir"),
             act_local("历年期末回忆卷 (2017-2025)", "cv-exams"),
             act_local("历年真题逐题满分详解 (91题)", "cv-solutions"),
@@ -223,15 +229,17 @@ SUBJECTS = [
             "【12-29 口径修正】高艺官方复习 PPT 第 137 页明确采用 TCP Reno 3-dup-ACK 完整两阶段：先暂设 cwnd = ssthresh + 3 MSS 进入快速恢复，完整 ACK 后回到 ssthresh；超时回 1 MSS（答题看清问快速恢复瞬间还是退出后）",
             "新增与点名必记：SDN（控制/数据分离、OpenFlow、Google B4，跳过 NDN/仿真）；回考 STP 三步选举 & 自适应树；高艺特别点名记 Wi-Fi 802.11 帧 3 地址、HMAC 不防抵赖对比、PGP 与全部核心计算题",
             "安全与跳过红线：必会对称 ECB/CBC、Public-Key Signature E_B(D_A(P)) 先签后加密次序图、RSA 4 步、Challenge-Response、CA/PKI/TLS；明确跳过 5.6-5.8、OFDM、移动 IPv4、CUBIC/BBR/DCTCP/MPTCP/QUIC、IPsec 细节、DES/AES 轮次与 SHA-1 手算",
-            "五大陷阱：Nyquist/Shannon 取小(先转dB)、Reno 两阶段/超时、Jacobson α×旧SRTT、未满窗不+1、IP 1B/4B/8B + 先签名后加密；12-30 10:00 续追韩劲松 87579 L16 本班总复习",
+            "12-30 三班收官合拢（韩劲松 87579 / 董玮 87398 / 邱劲松 87746，全院 CN 已结课）：三次预警全英文专业术语；HTTP 持久连接一律按单 TCP 作答、PPP 默认不确认直接丢弃、802.11b 速率最低、Socket 区分 TCP 多连接/UDP 单 socket（不考写代码）；五大陷阱（Nyquist/Shannon 取小、Reno 两阶段/超时、Jacobson α×旧SRTT、未满窗不+1、IP 1B/4B/8B + 先签名后加密）",
         ],
         "exerciseUrl": "https://dou307.github.io/cn-exercises/",
         "videos": [
+            {"tier": "12-30本班P0", "title": "韩劲松 87579 L16（本班 Ch8 网络安全收尾 + 40 分钟全课程总复习）", "ts": "105:53-112:08 / 112:09-152:18", "url": "https://classroom.zju.edu.cn/livingroom?course_id=87579&sub_id=2016689"},
+            {"tier": "12-30真题P0", "title": "董玮 87398 L16（助教高频错题与 25-26 期末 TCP 真题全解 + 全书回顾）", "ts": "102:51-121:10 / 122:43-149:15", "url": "https://classroom.zju.edu.cn/livingroom?course_id=87398&sub_id=2016850"},
+            {"tier": "12-30全纲P1", "title": "邱劲松 87746 L16（9 页极简英文全纲 + 67 分钟自顶向下串讲）", "ts": "75:17-142:07", "url": "https://classroom.zju.edu.cn/livingroom?course_id=87746&sub_id=2017333"},
             {"tier": "12-29命题人", "title": "高艺 87042 L16（命题人亲讲 SDN/OpenFlow + 全 8 章 143 页官方总复习）", "ts": "26:47-31:23 / 42:22-142:06 / 142:15-143:53", "url": "https://classroom.zju.edu.cn/livingroom?course_id=87042&sub_id=2016350"},
             {"tier": "12-28官宣", "title": "陆系群 86282 L15（看过真卷初稿：70选+30大题 + 安全必考 E_B(D_A(P))）", "ts": "03:33-04:15 / 78:16-78:40 / 145:31-149:50", "url": "https://classroom.zju.edu.cn/livingroom?course_id=86282&sub_id=2015130"},
             {"tier": "12-28官宣", "title": "卜凯 86110 L15（真卷体感：短题干单选 + 计算加量 + 考试时间页）", "ts": "148:08-148:25 / 152:20-159:35", "url": "https://classroom.zju.edu.cn/livingroom?course_id=86110&sub_id=2015547"},
             {"tier": "12-28本班", "title": "韩劲松 86013 L15（Project 改录屏 Presentation + 预告周三 87579 L16 总复习）", "ts": "03:06-05:23 / 143:10-148:19", "url": "https://classroom.zju.edu.cn/livingroom?course_id=86013&sub_id=2015298"},
-            {"tier": "追更P0", "title": "韩劲松 87579 L16（12-30 10:00 本班官宣全课程总复习）", "ts": "12-30 开课后", "url": "https://classroom.zju.edu.cn/livingroom?course_id=87579"},
         ],
         "weapons": [
             act_web("CN 练习站 (995全英题·已滤超纲)", "https://dou307.github.io/cn-exercises/", "exercise"),
@@ -255,6 +263,7 @@ SUBJECTS = [
             act_local("12-28 四班考情实录 (70选+30大题)", "cn-1228-recap"),
             act_local("智云全10师考情与不考红线 (首轮后用)", "cn-zhiyun"),
             act_local("12-29 命题人高艺 L16 总复习与 SDN 实录 (首轮后用)", "cn-1229-gy"),
+            act_local("12-30 韩劲松及周三三班 L16 收官实录 (首轮后用)", "cn-1230-recap"),
             act_local("高艺命题人官方总复习 PPT (143页 PDF·首轮后用)", "cn-gy-143p"),
             act_local("一二的夏季考前14页突击 (考前用)", "cn-sprint-14p"),
         ],
@@ -335,15 +344,18 @@ SUBJECTS = [
         "campus": "跨校区上机考场",
         "format": "PTA 机考 120m（理论 15:30-16:40 共 70m，提前 1m 开放 + 实验 16:40-17:30 共 50m 无缝切换；平50%+末50%）",
         "redlines": [
-            "【⚠️ 紧急硬 DDL 12-31 23:59】学在浙大《考试须知》作业计平时作业分！须本人回复「我已阅读考试须知，知晓考试时间，并会遵守考试纪律」",
+            "【12-30 学在已交复核】学在浙大《考试须知》作业已显示「已交」（12-31 23:59 截止，计平时作业分，留存截图即可）",
             "01-12 10:00 玉泉 TOC 结束立刻跨校区转场；必带实体身份证/学生证/校园卡（电子卡无效），东门入场/西门离场，考前 20m 到位（换机 5m 内不补时，草稿纸统一发放）",
-            "官方 OMS 硬红线：全程勿退 OMS，理论 15:30-16:40（70m，提前 1m 开放，主动保存）连开记事本都会截屏记违规！结束直接无缝切实验 16:40-17:30（50m），每题必点「提交本题作答」",
-            "12-29 沈睿 L16 口头实锤：不考手写排序（直接调 sort/sorted）、if __name__=='__main__' 不考、Ch8 OOP 仅阅读级（止步 8.1-8.2）；理论除 2.7/6.7.2/7.3/7.4/8.3-8.5，实验除 2.7/6.7.2；01-04 还有实验答疑课",
+            "官方 OMS 硬红线：全程勿退 OMS（理论切实验若遇并发延迟切勿关闭 OMS），理论 15:30-16:40（70m，提前 1m 开放，选择性填空每题随手保存）连开记事本都会截屏记违规！结束直接无缝切实验 16:40-17:30（50m），每题必点「提交本题作答」，脚下勿踢断网线",
+            "12-29/12-30 沈睿与沈钦仙双师实锤：已取消早年「实验必须完整 AC 一题」硬限制（改按测试点踩点给分，全卷仅设一条约 50-55 分合卷及格线）；排序算法/全排列/DP/if __name__=='__main__' 均不考，OOP 仅阅读级（8.1-8.2）；理论除 2.7/6.7.2/7.3/7.4/8.3-8.5，实验除 2.7/6.7.2；01-04 08:00 补周四机房自由答疑（无新课）",
             "惯性坑警示（含阶段测四 6 道新错题）：禁 i++、str 不可变、sort/update→None、可变默认参数 def app(L=[])、r+ 可读写、'x' 抛 FileExistsError、dict(Jan=31) 键值与 len(set)",
         ],
         "exerciseUrl": "https://dou307.github.io/py-exercises/",
         "videos": [
             {"tier": "12-29本班P0", "title": "沈睿 86924 L16（期末删节表实拍 + 阶段测四讲评 + 不考手写排序/OOP阅读级）", "ts": "04:01-10:34 / 56:29-90:40 / 94:50-96:54", "url": "https://classroom.zju.edu.cn/livingroom?course_id=86924&sub_id=2016128"},
+            {"tier": "12-30平行班P1", "title": "沈钦仙 87435 L16（合卷及格线 + 不考排序/全排列/DP + 考场实操）", "ts": "05:49-07:40 / 76:54-89:14", "url": "https://classroom.zju.edu.cn/livingroom?course_id=87435&sub_id=2017210"},
+            {"tier": "12-29平行班P1", "title": "沈睿 86997 L16（取消必须 AC 一题旧规 + 01-04 补 12-31 自由答疑确认）", "ts": "54:30-54:45 / 71:44-72:11", "url": "https://classroom.zju.edu.cn/livingroom?course_id=86997&sub_id=2016165"},
+            {"tier": "12-29平行班P1", "title": "沈睿 86998 L16（排除全排列/冒泡/选择排序 + 二次确认按点给分）", "ts": "06:14-06:36 / 62:50-63:04 / 91:45-92:02", "url": "https://classroom.zju.edu.cn/livingroom?course_id=86998&sub_id=2016166"},
             {"tier": "12-29提醒", "title": "沈钦仙 86996 L16（机房 IDE 与理论段开记事本亦截屏红线）", "ts": "03:18-07:04 / 95:05-96:00", "url": "https://classroom.zju.edu.cn/livingroom?course_id=86996&sub_id=2016164"},
             {"tier": "12-28官宣", "title": "李峰 85923 L15（官方4页《考试须知》+删节表+综合复习）", "ts": "16:58-22:31 / 78:27-82:55", "url": "https://classroom.zju.edu.cn/livingroom?course_id=85923&sub_id=2015494"},
             {"tier": "12-28官宣", "title": "郑阳明 85920 L15（考试须知与 OMS 考场全流程）", "ts": "40:16-45:35", "url": "https://classroom.zju.edu.cn/livingroom?course_id=85920&sub_id=2015491"},
@@ -391,7 +403,7 @@ SUBJECTS = [
         "videos": [
             {"tier": "12-29本班P0", "title": "伍赛 86634 L30（12-29 期末复习课：Ch13 I/O + 21 组高仿真样题含 Timestamp-Ordering）", "ts": "03:21-18:54 / 19:31-69:01 / 69:03-98:21", "url": "https://classroom.zju.edu.cn/livingroom?course_id=86634&sub_id=2015940"},
             {"tier": "12-29印证P1", "title": "季江民 87105 L31（全英文禁问词义 + 同步信号量填空印证）", "ts": "31:53-32:42 / 61:56-63:41", "url": "https://classroom.zju.edu.cn/livingroom?course_id=87105&sub_id=2037970"},
-            {"tier": "追更", "title": "伍赛 86634 L31（01-04 最后总复习课，12-31 停课）", "ts": "01-04 课后", "url": "https://classroom.zju.edu.cn/livingroom?course_id=86634"},
+            {"tier": "追更", "title": "伍赛 86634 L31（01-04 14:15 补周四课 · 最后总复习课，12-31 学生节停课）", "ts": "01-04 课后", "url": "https://classroom.zju.edu.cn/livingroom?course_id=86634&sub_id=2017754"},
         ],
         "weapons": [
             act_web("OS 练习站 (1040全英题)", "https://dou307.github.io/os-exercises/", "exercise"),
@@ -423,11 +435,11 @@ SUBJECTS = [
         "color": "#64748b",
         "examDate": "2027-01-03",
         "examTime": "23:59 截止",
-        "campus": "玉泉校区（周四上午点名）",
-        "format": "无统考；C 同学提交期末报告 PDF（预留 6h 占位，12-31 课后按进度调整）",
+        "campus": "玉泉校区（01-04 10:00 补周四课验收）",
+        "format": "无统考；01-03 23:59 C 同学提交期末报告 PDF（A/B 交会话记录 6），01-04 10:00-12:25 补周四课现场验收",
         "redlines": [
-            "12-31 10:00-12:25 必到点名，确认 A/B 队友进度",
-            "01-03 23:59 截止，目标 01-02 晚定稿交学在浙大",
+            "12-31 学生节全校停课！补课改至 01-04 10:00-12:25 现场验收项目（智云 88673 L8），务必带齐演示与报告材料",
+            "01-03 23:59 截止：C 同学交期末报告 PDF（目标 01-02 晚定稿），同步核对 A/B 队友提交《会话记录 6》",
         ],
         "exerciseUrl": None,
         "videos": [],
@@ -445,20 +457,23 @@ MILESTONES = [
     {"id": "ms-py-hw10", "date": "2026-12-27", "time": "23:00", "subject": "py", "type": "ddl", "title": "Python PTA 练习 10 截止", "detail": "已出分：11/11 AC，50/50 满分（wrong: 0）"},
     {"id": "ms-cn-lab6", "date": "2026-12-27", "time": "23:59", "subject": "cn", "type": "ddl", "title": "计网 Lab 6 截止", "detail": "确认学在浙大已上传"},
     {"id": "ms-cv-1228", "date": "2026-12-28", "time": "17:50", "subject": "cv", "type": "update", "title": "CV L15 划考纲", "detail": "核对检测/分割/Self-Attention 边界"},
-    {"id": "ms-multi-1229", "date": "2026-12-29", "time": "18:00", "subject": "toc", "type": "update", "title": "四科末课追更", "detail": "高艺 CN L16 / 郑乾 TOC 20题 / 沈睿 Py L16 / 伍赛 OS L30"},
-    {"id": "ms-ldsdt-1231", "date": "2026-12-31", "time": "10:00", "subject": "ldsdt", "type": "class", "title": "LDSDT 点名课（必到）", "detail": "10:00-12:25，对齐 A/B 进度后调 6h 占位"},
-    {"id": "ms-bs-1231", "date": "2026-12-31", "time": "23:59", "subject": "ldsdt", "type": "ddl", "title": "B/S 性能实验截止", "detail": "检查本地 perf-lab 归档包并上传学在浙大"},
-    {"id": "ms-py-notice-1231", "date": "2026-12-31", "time": "23:59", "subject": "py", "type": "ddl", "title": "Python 学在《考试须知》截止", "detail": "计平时作业分！本人登录学在浙大回复「我已阅读考试须知，知晓考试时间，并会遵守考试纪律」"},
-    {"id": "ms-ldsdt-ddl", "date": "2027-01-03", "time": "23:59", "subject": "ldsdt", "type": "ddl", "title": "LDSDT 期末报告 PDF 截止", "detail": "C 同学上传学在浙大（目标 01-02 晚定稿）"},
-    {"id": "ms-cn-hw6", "date": "2027-01-03", "time": "23:59", "subject": "cn", "type": "ddl", "title": "计网 hw6 截止", "detail": "核验 hw6（含 Q6 8.704 kbps）已上传"},
-    {"id": "ms-rev-0104", "date": "2027-01-04", "time": "16:00", "subject": "os", "type": "update", "title": "OS L31 & 毛概末课", "detail": "元旦补周四课；更新 OS A4 V1 与毛概范围"},
-    {"id": "ms-exam-cv", "date": "2027-01-08", "time": "14:00", "subject": "cv", "type": "exam", "title": "统考 #1：计算机视觉", "detail": "14:00-16:00 玉泉 · 闭卷全主观"},
-    {"id": "ms-exam-mg", "date": "2027-01-09", "time": "14:00", "subject": "mg", "type": "exam", "title": "统考 #2：毛概", "detail": "14:00-16:00 玉泉 · 试卷与答题卷左上角双填原序号(对+1/错-1)，辨析禁「片面」"},
+    {"id": "ms-multi-1229", "date": "2026-12-29", "time": "18:00", "subject": "toc", "type": "update", "title": "四科末课追更", "detail": "高艺 CN L16 / 郑乾 TOC Quiz 3 (22题原卷·入站21题) / 沈睿 Py L16 / 伍赛 OS L30"},
+    {"id": "ms-bs-1231", "date": "2026-12-31", "time": "23:59", "subject": "ldsdt", "type": "ddl", "title": "B/S 性能实验截止（学在已交）", "detail": "12-30 学在核验性能对比与期末大程均显示「已交」；考前复核留证即可"},
+    {"id": "ms-py-notice-1231", "date": "2026-12-31", "time": "23:59", "subject": "py", "type": "ddl", "title": "Python 学在《考试须知》截止（学在已交）", "detail": "12-30 学在核验已显示「已交」；留存确认截图即可"},
+    {"id": "ms-nlp-check", "date": "2027-01-02", "time": "20:00", "subject": "ldsdt", "type": "ddl", "title": "NLP 课程大作业（36分）交付渠道与回执核验", "detail": "学在 NLP 为 0 作业，本地含报告/PPT录屏/代码要求，务必与队友确认最终提交渠道与回执"},
+    {"id": "ms-ldsdt-ddl", "date": "2027-01-03", "time": "23:59", "subject": "ldsdt", "type": "ddl", "title": "LDSDT 期末报告 PDF & 会话记录 6 截止", "detail": "C 同学交期末报告 PDF（目标 01-02 定稿），同步核对 A/B 队友提交《会话记录 6》与明日验收演示包"},
+    {"id": "ms-cn-hw6", "date": "2027-01-03", "time": "23:59", "subject": "cn", "type": "ddl", "title": "计网 hw6 截止", "detail": "21:30 前核验 hw6（含 Q6 8.704 kbps）已上传"},
+    {"id": "ms-ldsdt-1231", "date": "2027-01-04", "time": "10:00-12:25", "subject": "ldsdt", "type": "class", "title": "LDSDT 期末项目现场验收（补 12-31 周四课）", "detail": "12-31 学生节全校停课，01-04 10:00-12:25 补周四课并现场验收（智云 88673 L8）"},
+    {"id": "ms-rev-0104", "date": "2027-01-04", "time": "16:00", "subject": "os", "type": "update", "title": "补周四课全科追更（OS 四班 / 毛概七班 / Python 答疑）", "detail": "12-31 学生节停课补周四课：Python 08:00 答疑 / LDSDT 10:00 验收 / OS 四班 14:15 末课 / 毛概 7 班末课"},
+    {"id": "ms-makeup-0105", "date": "2027-01-05", "time": "10:00-12:25", "subject": "ldsdt", "type": "class", "title": "补 01-01 周五课：B/S 可选展示 & 飞盘/LDSDT 实验确认", "detail": "01-01 元旦停课补周五课：10:00-12:25 B/S(88164 L15)可选现场展示(已交文档录屏可免到)；08:00 飞盘与 14:15 LDSDT 实验按群确认是否已结课"},
+    {"id": "ms-cv-hw-check", "date": "2027-01-07", "time": "20:00", "subject": "cv", "type": "ddl", "title": "CV 平时作业 FTP 提交回执核验（考前口头要求）", "detail": "12-30 CV L16 老师口头强调尽量考前交齐作业；学在无条目，务必核查校内 FTP 提交回执"},
+    {"id": "ms-exam-cv", "date": "2027-01-08", "time": "14:00-16:00", "subject": "cv", "type": "exam", "title": "统考 #1：计算机视觉", "detail": "14:00-16:00 玉泉 · 闭卷全主观（13:30 到场候考）"},
+    {"id": "ms-exam-mg", "date": "2027-01-09", "time": "14:00-16:00", "subject": "mg", "type": "exam", "title": "统考 #2：毛概", "detail": "14:00-16:00 玉泉 · 试卷与答题卷左上角双填原序号(对+1/错-1)，辨析禁「片面」（13:30 到场候考）"},
     {"id": "ms-toc-hw2", "date": "2027-01-09", "time": "23:59", "subject": "toc", "type": "ddl", "title": "计算理论 HW2 截止", "detail": "本地 12 页 PDF，考完毛概上传学在浙大"},
-    {"id": "ms-exam-cn", "date": "2027-01-11", "time": "10:30", "subject": "cn", "type": "exam", "title": "统考 #3：计算机网络", "detail": "10:30-12:30 玉泉 · 全英闭卷无计算器"},
-    {"id": "ms-exam-toc", "date": "2027-01-12", "time": "08:00", "subject": "toc", "type": "exam", "title": "统考 #4：计算理论", "detail": "08:00-10:00 玉泉 · 考完立刻去紫金港"},
-    {"id": "ms-exam-py", "date": "2027-01-12", "time": "15:30", "subject": "py", "type": "exam", "title": "统考 #5：Python", "detail": "15:30-17:30 紫金港 · 理论 15:30-16:40（70m，提前 1m 开放）+ 实验 16:40-17:30（50m，无缝切换）"},
-    {"id": "ms-exam-os", "date": "2027-01-15", "time": "10:30", "subject": "os", "type": "exam", "title": "统考 #6：操作系统", "detail": "10:30-12:30 玉泉 · 带 3 张双面 A4"},
+    {"id": "ms-exam-cn", "date": "2027-01-11", "time": "10:30-12:30", "subject": "cn", "type": "exam", "title": "统考 #3：计算机网络", "detail": "10:30-12:30 玉泉 · 全英闭卷无计算器（10:15 到场候考）"},
+    {"id": "ms-exam-toc", "date": "2027-01-12", "time": "08:00-10:00", "subject": "toc", "type": "exam", "title": "统考 #4：计算理论", "detail": "08:00-10:00 玉泉 · 考完立刻去紫金港（07:45 到场候考）"},
+    {"id": "ms-exam-py", "date": "2027-01-12", "time": "15:30-17:30", "subject": "py", "type": "exam", "title": "统考 #5：Python", "detail": "15:30-17:30 紫金港 · 15:10 东门到场；理论 15:30-16:40（70m）+ 实验 16:40-17:30（50m，无缝切换）"},
+    {"id": "ms-exam-os", "date": "2027-01-15", "time": "10:30-12:30", "subject": "os", "type": "exam", "title": "统考 #6：操作系统", "detail": "10:30-12:30 玉泉 · 带 3 张双面 A4（10:15 到场候考）"},
     {"id": "ms-cn-proj", "date": "2027-01-17", "time": "23:59", "subject": "cn", "type": "ddl", "title": "计网期末 Project 截止", "detail": "1000字+报告、demo 视频与源码包"},
 ]
 
@@ -564,17 +579,21 @@ DAYS = [
         "date": "2026-12-31",
         "weekday": "周四",
         "phase": "黄金夯实期",
-        "theme": "TOC 起步 + LDSDT 点名课 + CN Ch3 408 攻坚 + CV 主线二 (笔记+PPT)",
-        "alert": "10:00-12:25 LDSDT 必到点名（任务卡 09:50-12:30 含缓冲）；23:59 两项硬 DDL：B/S 性能实验 + Python 学在《考试须知》作业（计平时分！）。",
+        "theme": "【学生节停课】TOC 起步 + 毛概辨析前移 + 非统考交付核验 + CN Ch3 408 + CV 主线二",
+        "alert": "12-31 浙江大学学生节全校停课！原周四 LDSDT 课已挪至 01-04 10:00-12:25 补课现场验收；B/S 性能实验与 Python《考试须知》学在均已交，今晚仅复核留证。",
         "tasks": [
             task("d05-toc0", "toc", "morning", "08:00-09:30", 1.5,
                  "TOC 起步 Ch1 集合/关系/可数性（笔记 + 顾实 31 页精简课件）",
                  "起步不看全书考前速查手册（已后置至 01-10～01-12 冲刺期）；直接精读 Obsidian TOC Ch1 并对照顾实 Ch1 精简课件（31页），手推康托尔对角线并刷 toc-exercises Ch1 真题与郑乾 Quiz1 基础题。",
                  [act_local("Obsidian TOC Ch1", "toc-obs-1"), act_local("顾实 Ch1 精简课件 (31页)", "toc-trim-ch1"), act_web("TOC 核心真题 (114)", "https://dou307.github.io/toc-exercises/#/bank/core", "exercise"), act_local("26-27 郑乾 Quiz1-2", "toc-zq-40")], "core"),
-            task("d05-ldsdt-cls", "ldsdt", "morning", "09:50-12:30", 2.7,
-                 "【必到】LDSDT 点名课 + 对齐队友进度（含签到缓冲）",
-                 "09:50 提前签到；10:00-12:25 听讲并对齐 A/B 队友交付节点；12:25-12:30 确认 01-01/01-02 6h 占位增减。",
-                 [act_local("LDSDT 项目目录", "ldsdt-dir")], "must", "刚需到课"),
+            task("d07-mg3", "mg", "morning", "09:45-11:05", 1.3,
+                 "毛概肖 1000 速刷 + 第 2/3 章简答与辨析 1-12（利用学生节停课前移）",
+                 "速刷肖 1000 毛概高频错题；背《02 主观题必背》第 2-3 章简答与辨析 1-12（释放 01-04 上午给 LDSDT 现场验收）。",
+                 [act_web("校内思政刷题器", "https://study.zjueva.net", "exercise"), act_local("02 主观题高频必背", "mg-essay")], "core"),
+            task("d05-course-audit", "ldsdt", "morning", "11:15-12:05", 0.8,
+                 "非统考交付与补课核验：LDSDT 01-04 验收 + NLP 大作业 + CV FTP 回执",
+                 "12-31 停课不白跑！线上对齐 LDSDT A/B 队友交付与 01-04 验收演示分工；核对 NLP 36 分大作业最终提交渠道与回执、CV 平时作业 FTP 提交回执、B/S 01-05 可选展示及飞盘/毛概小组回执。",
+                 [act_local("LDSDT 项目目录", "ldsdt-dir"), act_local("CV 平时作业与 FTP 规则", "cv-ref")], "core", "防漏核验"),
             task("d05-cn3-408", "cn", "afternoon", "13:15-16:45", 3.5,
                  "CN 重点章 Ch3 链路层（下）：408 重点 163 题攻坚与复盘",
                  "集中刷通 CN Ch3 408 核心题库（CRC/海明码、GBN/SR 窗口与效率、CSMA/CD 退避与最小帧长、交换机/VLAN），错题自动收藏即时复盘。",
@@ -588,9 +607,9 @@ DAYS = [
                  "读 Obsidian CV Ch7-8、讲义主线二并对照 06/07 精简版 PPT 几何光路图（标定与结构光卡壳再看单章正课片段）；手画 4 图并练齐次投影与 s.t. K>1。",
                  [act_local("Obsidian CV Ch7 成像/标定", "cv-obs-7"), act_local("Obsidian CV Ch8 双目/结构光", "cv-obs-8"), act_local("PPT 06 标定 精简版", "cv-trim-06"), act_local("PPT 07 双目/结构光 精简版", "cv-trim-07"), act_local("零基础速通讲义", "cv-causal"), act_zy("A4 张正友单章正课", "https://classroom.zju.edu.cn/livingroom?course_id=75059&sub_id=1810822", "75:00-96:00"), act_zy("A6 结构光单章正课", "https://classroom.zju.edu.cn/livingroom?course_id=75059&sub_id=1813959", "15:00-45:00"), act_local("真题满分详解", "cv-solutions")], "must"),
             task("d05-bs-ddl", "ldsdt", "evening", "22:30-23:00", 0.5,
-                 "DDL 核验：B/S 性能实验 & Python《考试须知》（23:59 截止）",
-                 "核查 perf-lab 归档包上传学在浙大，并同步提交 Python 学在《考试须知》确认句（计平时分！）。",
-                 [act_local("打开 BS perf-lab 目录", "bs-perf-dir"), act_local("12-29 Python 考试须知 PDF", "py-notice-pdf")], "ddl", "DDL 核验"),
+                 "已交复核：B/S 性能实验 & Python《考试须知》（学在均已交）",
+                 "12-30 学在核验两项（含 B/S 期末大程）均已显示「已交」；今晚快速确认附件与截图留证无误即可。",
+                 [act_local("打开 BS perf-lab 目录", "bs-perf-dir"), act_local("12-29 Python 考试须知 PDF", "py-notice-pdf")], "ddl", "已交复核"),
         ],
     },
     {
@@ -609,8 +628,8 @@ DAYS = [
                  "读已同步 L15 划纲的 Obsidian CV Ch9 & Ch6 并对照 05/08/09/11 精简版 PPT（光流孔径错觉卡壳再看 A7 单章正课片段，不再看概括性夏班总复习）；重点吃透迭代 LK 三步闭环、K-means/Mean Shift 与 PCA 第一主成分。",
                  [act_local("Obsidian CV Ch9 光流/分割", "cv-obs-9"), act_local("Obsidian CV Ch6 PCA/识别", "cv-obs-6"), act_local("PPT 05 PCA 精简版", "cv-trim-05"), act_local("PPT 08 光流 精简版", "cv-trim-08"), act_local("PPT 09 分割 精简版", "cv-trim-09"), act_local("PPT 11 BoW 精简版", "cv-trim-11"), act_zy("A7 本届光流单章正课", "https://classroom.zju.edu.cn/livingroom?course_id=88322&sub_id=2005406", "79:34-98:23"), act_local("真题满分详解", "cv-solutions")], "must"),
             task("d06-ldsdt1", "ldsdt", "afternoon", "16:10-18:10", 2.0,
-                 "【占位 2/6h】LDSDT 报告骨架与数据汇集",
-                 "按 12-31 点名课确认的队友交付进度搭报告结构，汇总日志与图表。",
+                 "【占位 2/6h】LDSDT 报告骨架与 01-04 验收演示素材汇集",
+                 "按与队友对齐的交付进度搭报告结构，汇总日志、图表与 01-04 现场验收演示要点。",
                  [act_local("LDSDT 项目目录", "ldsdt-dir")], "flex", "弹性占位"),
             task("d03-os3", "os", "evening", "19:00-22:45", 3.8,
                  "OS 重点章 Ch5 调度 + Ch6-7 信号量 + Ch8 死锁（上）：笔记 + 精简课件 + 浙大 87 题",
@@ -630,13 +649,13 @@ DAYS = [
                  "禁用计算器攻坚 CN Ch4 408 核心题库（含 30 道综合计算：CIDR 子网划分、路由聚合、IPv4 1B/4B/8B 分片偏移、NAT 与 OSPF/BGP），复盘错题。",
                  [act_web("CN Ch4 408 必刷 (177)", "https://dou307.github.io/cn-exercises/#/practice/4?pool=core", "exercise"), act_local("Obsidian CN Ch4", "cn-obs-4")], "must"),
             task("d07-ldsdt2", "ldsdt", "afternoon", "13:00-17:00", 4.0,
-                 "【占位 6/6h】LDSDT 报告定稿导出 PDF",
-                 "完成撰稿、结果表、校对并导出 PDF；交 C 同学核验上传（DDL 01-03 23:59）。",
+                 "【占位 6/6h】LDSDT 报告定稿导出 PDF + 01-04 现场验收演示准备",
+                 "完成撰稿、结果表、校对并导出 PDF 交 C 同学上传（DDL 01-03 23:59）；同步准备好 01-04 10:00 现场验收演示材料并提醒 A/B 提交会话记录 6。",
                  [act_local("LDSDT 项目目录", "ldsdt-dir")], "flex", "弹性占位"),
             task("d06-cv5", "cv", "evening", "18:50-21:30", 2.7,
                  "CV 主线四收官：BP 手算 + CNN + BN + Self-Attention（笔记+精简 PPT）",
-                 "读 Obsidian CV Ch10 并对照 12/15/16/17 精简版 PPT（含 12-28 新传 TrainingTips 21页精简版；BP 计算图与 Attention 卡壳再看单章讲解片段）；锁死目标检测自然语言 4 点、CNN 参数计算、BN 滑动平均与 Self-Attention 矩阵式。",
-                 [act_local("Obsidian CV Ch10 深度/Attention", "cv-obs-10"), act_local("PPT 12 BP/CNN 精简版", "cv-trim-12"), act_local("PPT 15 检测 精简版", "cv-trim-15"), act_local("PPT 16 Attention 精简版", "cv-trim-16"), act_local("PPT 17 TrainingTips 精简版", "cv-trim-17"), act_zy("S6 BP计算图两原题", "https://classroom.zju.edu.cn/livingroom?course_id=75059&sub_id=1807568", "36:00-57:00"), act_zy("S0 L15 Self-Attention段", "https://classroom.zju.edu.cn/livingroom?course_id=88322&sub_id=2015749", "77:40-98:11"), act_zy("S4/S5 Attention+BN段", "https://classroom.zju.edu.cn/livingroom?course_id=75059&sub_id=1819046", "10:00-62:00")], "must"),
+                 "读 Obsidian CV Ch10 并对照 12/15/16/17 精简版 PPT 与 12-30 L16 结课纪要（亲自补讲 CS231n 两道 BP 计算图原题定性计算题；00:58:12 起 LMMs 仅了解；课后承诺推导给起始式）；锁死目标检测自然语言 4 点、CNN 参数计算、BN 滑动平均与 Self-Attention 矩阵式。",
+                 [act_local("Obsidian CV Ch10 深度/Attention", "cv-obs-10"), act_local("CV L16 结课纪要 (12-30)", "cv-l16-recap"), act_local("CV L16 核心截图 (含BP两原题)", "cv-l16-imgs"), act_local("PPT 12 BP/CNN 精简版", "cv-trim-12"), act_local("PPT 15 检测 精简版", "cv-trim-15"), act_local("PPT 16 Attention 精简版", "cv-trim-16"), act_local("PPT 17 TrainingTips 精简版", "cv-trim-17"), act_zy("S0b 本届 L16 BP补讲+结课", "https://classroom.zju.edu.cn/livingroom?course_id=88322&sub_id=2017014", "26:39-58:09"), act_zy("S6 BP计算图两原题", "https://classroom.zju.edu.cn/livingroom?course_id=75059&sub_id=1807568", "36:00-57:00"), act_zy("S0 L15 Self-Attention段", "https://classroom.zju.edu.cn/livingroom?course_id=88322&sub_id=2015749", "77:40-98:11")], "must"),
             task("d07-os-proc408", "os", "evening", "21:40-23:40", 2.0,
                  "OS 重点章 Ch3-8 进程/同步/死锁 408 核心攻坚",
                  "在 os-exercises 第一梯队集中刷 408 Ch2（进程调度、信号量 P/V、死锁与银行家）高频核心题，错题自动收藏并记入 A4 要点。",
@@ -648,7 +667,7 @@ DAYS = [
         "weekday": "周日",
         "phase": "黄金夯实期",
         "theme": "CN Ch5 上 + TOC Ch2 + CV 首轮后总复习串讲/答疑 + OS Ch9-10 上 + Py 速检",
-        "alert": "CV 四大主线昨日已学完，今日再听 S1/S2 总复习与答疑效率翻倍！23:59 硬 DDL：LDSDT 期末报告 PDF & 计网 hw6（21:30 前上传复查）。",
+        "alert": "CV 四大主线昨日已学完，今日再听 S1/S2 总复习与答疑效率翻倍！23:59 硬 DDL：LDSDT 期末报告 PDF（+确认 A/B 会话记录 6）& 计网 hw6（21:45 终检并备齐明日 01-04 10:00 验收演示）。",
         "tasks": [
             task("d04-cn5", "cn", "morning", "08:00-11:30", 3.5,
                  "CN 重点章 Ch5 传输层（上 · 30分核心）：笔记 + 精简 PPT + 浙大 51 题",
@@ -662,18 +681,18 @@ DAYS = [
                  "CV 首轮后总复习验收：S1/S2 串讲答疑 + 2017/2019 精选真题",
                  "四主线全部学完再听总复习！2x 挑看 S2 潘纲推导答疑与 S1/S0 总复习薄弱段串起全书；限时做 2017-2019 精选真题对 05 详解（考前速查清单留待 01-06～01-08 冲刺期再总览）。",
                  [act_zy("S2 潘纲推导答疑", "https://classroom.zju.edu.cn/livingroom?course_id=75059&sub_id=1819046", "79:00-106:00"), act_zy("S1 潘纲L14全书复习", "https://classroom.zju.edu.cn/livingroom?course_id=75059&sub_id=1815199", "07:00-64:00"), act_zy("S0 本届L15划纲串讲", "https://classroom.zju.edu.cn/livingroom?course_id=88322&sub_id=2015749", "07:31-76:54"), act_local("历年回忆卷题干", "cv-exams"), act_local("真题满分详解", "cv-solutions")], "core"),
-            task("d04-os4", "os", "evening", "19:00-22:00", 3.0,
+            task("d04-os4", "os", "evening", "18:45-21:45", 3.0,
                  "OS 重点章 Ch9 主存 + Ch10 虚存（上）：笔记 + 精简课件 + 浙大 66 题",
                  "精读 Obsidian Ch9-10 并对照伍赛 Ch8/Ch9 精简 PDF（多级页表/Sv39、三段复合 EAT 401.2μs、初始填满缺页、COW 双口径、Belady、抖动）；刷通浙大 Ch9-10 66 题。",
                  [act_local("Obsidian OS Ch9", "os-obs-9"), act_local("Obsidian OS Ch10", "os-obs-10"), act_local("伍赛 Ch8 精简 PDF", "os-trim-8"), act_local("伍赛 Ch9 精简 PDF", "os-trim-9"), act_web("OS Ch9 浙大 (32)", "https://dou307.github.io/os-exercises/#/queue?mode=chapter&ch=9&bank=zju", "exercise"), act_web("OS Ch10 浙大 (34)", "https://dou307.github.io/os-exercises/#/queue?mode=chapter&ch=10&bank=zju", "exercise")], "must"),
-            task("d02-py1", "py", "evening", "22:10-22:50", 0.7,
+            task("d08-ddl", "ldsdt", "evening", "21:45-22:15", 0.5,
+                 "DDL 终检：LDSDT 报告 & A/B 会话记录 6 & CN hw6 + 明日验收演练",
+                 "21:45 前核查学在浙大 LDSDT 报告 PDF 与计网 hw6 状态「已交」，确认 A/B 队友已交会话记录 6 且明日 10:00 现场验收演示材料就绪（避免 23:45 卡点！）。",
+                 [act_local("LDSDT 目录", "ldsdt-dir"), act_local("韩劲松班 hw6", "cn-hjs-hw")], "ddl", "DDL 核验"),
+            task("d02-py1", "py", "evening", "22:20-23:00", 0.7,
                  "Python 速检（省笔记）：PTA 历史错题 + 阶段测四新错题 + 官方删节表",
                  "四次小测已覆盖全书，直接按错题诊断：25m 清 PTA 历史错题与阶段测四 6 道新错题；15m 核对 12-29 沈睿删节表实拍、官方复习指导与精简课件跳读索引（《考前速查清单》后置至 01-11～01-12 考前用）。",
                  [act_web("PTA 历史错题 (18题)", "https://dou307.github.io/py-exercises/#/wrong/history", "exercise"), act_local("12-29 沈睿删节表实拍", "py-sr-l16-scope"), act_local("12-29 官方复习指导 PDF", "py-review-guide"), act_local("Python 精简课件索引 (164页)", "py-slides-trim-idx"), act_local("Python 精简冲刺版目录", "py-slides-trim-dir")], "core"),
-            task("d08-ddl", "ldsdt", "evening", "23:15-23:45", 0.5,
-                 "DDL 终检：LDSDT 报告 & CN hw6",
-                 "核查学在浙大两项状态「已交」且附件完整。",
-                 [act_local("LDSDT 目录", "ldsdt-dir"), act_local("韩劲松班 hw6", "cn-hjs-hw")], "ddl", "DDL 核验"),
             task("d08-py-ch-extra", "py", "evening", "选刷", 2.0,
                  "【选刷】Python 第 1–8 章常规巩固题库（按薄弱章抽刷）",
                  "已有基础，8 章常规题不列入主线必做，仅针对易错章按需抽刷。",
@@ -684,26 +703,30 @@ DAYS = [
         "date": "2027-01-04",
         "weekday": "周一",
         "phase": "黄金夯实期",
-        "theme": "CN Ch5 408 攻坚 + 毛概辨析 + TOC Ch3 + CV 真题 + OS 内存 408 扩充攻坚",
-        "alert": "伍赛 OS L31 总复习课已后置至 01-06（OS 全 15 章首轮学完后再听），今日省出时段加码 OS 最高频 Ch9-10 内存 408 攻坚（3.3h）。",
+        "theme": "【补 12-31 周四课】LDSDT 10:00 现场验收 + TOC Ch3 + CV 真题 + CN Ch5/OS 内存 408",
+        "alert": "12-31 学生节停课今日补周四课：10:00-12:25 LDSDT 必到现场验收（智云 88673 L8）；08:00-09:35 Python 沈睿实验答疑课（可选，已留空）；14:15 伍赛 OS L31 安排在 01-06 首轮学完后 2x 速听；16:15 NLP L23 按课程群确认是否已结课。",
         "tasks": [
-            task("d09-cn5-408", "cn", "morning", "08:00-11:00", 3.0,
-                 "CN 重点章 Ch5 传输层（下）：408 重点 106 题 + Reno/RTT 手算",
-                 "攻坚 CN Ch5 408 核心题库（含 20 道综合大题：TCP 三次握手/四次挥手、seq/ack、RTT 估算、拥塞控制锯齿与流控），彻底夯实 Ch5（累计 6.5h）。",
-                 [act_web("CN Ch5 408 必刷 (106)", "https://dou307.github.io/cn-exercises/#/practice/5?pool=core", "exercise"), act_local("Obsidian CN Ch5", "cn-obs-5")], "must"),
-            task("d07-mg3", "mg", "morning", "11:05-12:20", 1.3,
-                 "毛概肖 1000 速刷 + 第 2/3 章简答与辨析 1-12",
-                 "速刷肖 1000 毛概高频错题；背《02 主观题必背》第 2-3 章简答与辨析 1-12。",
-                 [act_web("校内思政刷题器", "https://study.zjueva.net", "exercise"), act_local("02 主观题高频必背", "mg-essay")], "core"),
-            task("d07-toc3", "toc", "afternoon", "13:30-16:45", 3.3,
+            task("d05-ldsdt-cls", "ldsdt", "morning", "10:00-12:25", 2.4,
+                 "【必到】LDSDT 期末项目现场验收（补 12-31 周四课 · 88673 L8）",
+                 "12-31 学生节全校停课，今日补周四课！12-24 课上已明确 01-04 10:00-12:25 现场验收项目，务必提前到场确认演示环境并记录现场补充要求。",
+                 [act_local("LDSDT 项目目录", "ldsdt-dir")], "must", "刚需验收", buffer="09:50 提前到场 · 调试演示"),
+            task("d09-py-lab-qa", "py", "morning", "选刷", 1.6,
+                 "【选去·补周四课】Python 沈睿实验答疑课（08:00-09:35）",
+                 "12-29 沈睿 L16 确认 01-04 有实验课可现场问编程题（无录播）；有疑问则 08:00 到机房问，无问题则用来提前刷 CN/OS。",
+                 [act_web("Python 历年实验真题", "https://dou307.github.io/py-exercises/#/source/cc98_exp_past", "exercise")], "flex", "补课答疑", tier="extra"),
+            task("d07-toc3", "toc", "afternoon", "13:15-16:30", 3.3,
                  "TOC Ch3 CFL + PDA + 强版泵引理 (|vxy|≤n)",
                  "读 Ch3 + 顾实 Ch3 精简版课件（70页，强版泵卡壳看 L11 单章片段）；用自测卡手写 Lemma 3.4.1 与强版泵；在线刷 Ch3 真题与分类题。",
                  [act_web("TOC 核心真题 (114)", "https://dou307.github.io/toc-exercises/#/bank/core", "exercise"), act_web("证明自测卡 (18)", "https://dou307.github.io/toc-exercises/#/cards", "exercise"), act_local("Obsidian TOC Ch3", "toc-obs-3"), act_local("顾实 Ch3 精简课件", "toc-trim-ch3"), act_zy("顾实 L11 强版泵引理", "https://classroom.zju.edu.cn/livingroom?course_id=87047&sub_id=2000100", "03:40-14:48"), act_local("26-27 郑乾 40题", "toc-zq-40")], "must"),
-            task("d09-cv6", "cv", "afternoon", "16:55-18:40", 1.8,
+            task("d09-cv6", "cv", "afternoon", "16:40-18:20", 1.7,
                  "CV 闭卷手写 2020-2023 高频真题",
                  "挑核心推导/画图/BP/CNN 算题限时手写，逐题对 05 详解红笔纠偏。",
                  [act_local("历年回忆卷题干", "cv-exams"), act_local("真题满分详解", "cv-solutions")], "must"),
-            task("d09-os-mem408", "os", "evening", "19:30-22:45", 3.3,
+            task("d09-cn5-408", "cn", "evening", "19:00-21:30", 2.5,
+                 "CN 重点章 Ch5 传输层（下）：408 重点 106 题 + Reno/RTT 手算",
+                 "攻坚 CN Ch5 408 核心题库（含 20 道综合大题：TCP 三次握手/四次挥手、seq/ack、RTT 估算、拥塞控制锯齿与流控），彻底夯实 Ch5。",
+                 [act_web("CN Ch5 408 必刷 (106)", "https://dou307.github.io/cn-exercises/#/practice/5?pool=core", "exercise"), act_local("Obsidian CN Ch5", "cn-obs-5")], "must"),
+            task("d09-os-mem408", "os", "evening", "21:35-23:50", 2.3,
                  "OS 重点章 Ch9-10 内存/虚存 408 重点 166 题攻坚",
                  "在 os-exercises 第一梯队攻坚 408 Ch3（地址翻译、多级页表、TLB/EAT、页面置换算法、工作集与抖动），彻底打牢 OS 最高频大题区。",
                  [act_web("OS Ch9 408 (99)", "https://dou307.github.io/os-exercises/#/queue?mode=chapter&ch=9&bank=408", "exercise"), act_web("OS Ch10 408 (67)", "https://dou307.github.io/os-exercises/#/queue?mode=chapter&ch=10&bank=408", "exercise")], "must"),
@@ -713,8 +736,8 @@ DAYS = [
         "date": "2027-01-05",
         "weekday": "周二",
         "phase": "黄金夯实期",
-        "theme": "CN Ch6-7/SDN 首轮收官 + TOC Ch4 + Py 阶段测四 + OS Ch11-15 首轮收官",
-        "alert": "今日完成 CN 全 7 章 + OS 全 15 章第一梯队首轮收官！明日晚再集中 2x 速听高艺/伍赛全书总复习课补漏。",
+        "theme": "【补 01-01 周五课】CN Ch6-7/SDN + TOC Ch4 + Py 阶段测四 + OS Ch11-15 首轮收官",
+        "alert": "01-01 元旦停课今日补周五课：10:00-12:25 B/S(88164 L15) 可选现场展示（已交文档录屏可免到）；08:00 飞盘与 14:15 LDSDT 实验按群确认是否已结课！今晚完成 CN 全 7 章 + OS 全 15 章首轮收官。",
         "tasks": [
             task("d06-cn67", "cn", "morning", "08:00-12:00", 4.0,
                  "CN Ch6 应用层 + Ch7 安全 + SDN：笔记 + 精简 PPT + 浙大 53 题 + Ch7 24 题",
@@ -772,13 +795,13 @@ DAYS = [
                  "背《02 主观题必背》9 大母题（重点党建+民主集中制四个服从、十五五、2026长征90周年+建军百年；严守三大法宝不混入巩固国防）；刷《03 历年真题》前 3 套并看陈晓伟 12-28 样卷规范。",
                  [act_local("陈晓伟 12-28 全题型样卷 (6页)", "mg-cxw-1228"), act_local("02 主观题高频必背", "mg-essay"), act_local("03 6学期真题精校", "mg-exams")], "must"),
             task("d03-zy", "cn", "evening", "21:50-22:40", 0.8,
-                 "首轮后总复习串讲：高艺 CN L16 (143页官方复习) & 伍赛 OS L30",
-                 "CN 全 7 章与 OS 全 15 章首轮已学完！2x 速览高艺 87042 L16（含 143 页官方总复习 PDF、SDN 与 TCP Reno +3 MSS 口径）与伍赛 OS L30 21 组样题精要，补充考纲死角。",
-                 [act_zy("高艺 CN L16", "https://classroom.zju.edu.cn/livingroom?course_id=87042&sub_id=2016350", "42:22-143:53"), act_local("高艺 143页官方总复习 PDF", "cn-gy-143p"), act_local("12-29 高艺 L16 实录", "cn-1229-gy"), act_zy("伍赛 OS L30", "https://classroom.zju.edu.cn/livingroom?course_id=86634&sub_id=2015940", "19:31-98:21"), act_local("12-29 伍赛 L30 精要", "os-1229-l30")], "core", "首轮后串讲"),
+                 "首轮后总复习串讲：高艺/韩劲松 CN L16 & 伍赛 OS L30",
+                 "CN 全 7 章与 OS 全 15 章首轮已学完！2x 速览高艺 87042 L16（143 页官方复习/SDN/Reno p.137）+ 12-30 韩劲松/董玮/邱劲松三班收官实录与伍赛 OS L30 21 组样题精要，补充考纲死角。",
+                 [act_zy("高艺 CN L16", "https://classroom.zju.edu.cn/livingroom?course_id=87042&sub_id=2016350", "42:22-143:53"), act_zy("韩劲松 12-30 L16 总复习", "https://classroom.zju.edu.cn/livingroom?course_id=87579&sub_id=2016689", "112:09-152:18"), act_local("12-30 韩劲松及三班 L16 实录", "cn-1230-recap"), act_local("高艺 143页官方总复习 PDF", "cn-gy-143p"), act_local("12-29 高艺 L16 实录", "cn-1229-gy"), act_zy("伍赛 OS L30", "https://classroom.zju.edu.cn/livingroom?course_id=86634&sub_id=2015940", "19:31-98:21"), act_local("12-29 伍赛 L30 精要", "os-1229-l30")], "core", "首轮后串讲"),
             task("d09-os9", "os", "evening", "22:40-23:25", 0.8,
                  "首轮后总复习串讲：伍赛 OS L31 最终删减与大题提示",
                  "OS 全 15 章学完后 2x 速听伍赛 01-04 L31 最后复习课，对照 12-29 L30 精要确认最终考点与 A4 补丁。",
-                 [act_zy("伍赛 L31 最后复习课", "https://classroom.zju.edu.cn/livingroom?course_id=86634", "01-04回放"), act_local("12-29 伍赛 L30 精要", "os-1229-l30"), act_local("OS PPT 索引与A4蓝图", "os-slides-trim-idx")], "core", "首轮后串讲"),
+                 [act_zy("伍赛 L31 最后复习课", "https://classroom.zju.edu.cn/livingroom?course_id=86634&sub_id=2017754", "01-04回放"), act_local("12-29 伍赛 L30 精要", "os-1229-l30"), act_local("OS PPT 索引与A4蓝图", "os-slides-trim-idx")], "core", "首轮后串讲"),
             task("d11-os-warm2", "os", "evening", "选刷", 0.7,
                  "OS 保温 (2/7) + CN 端口表 15m",
                  "浙大错题 10 + 王道新题 15；过 15m CN 端口与缩写表。",
@@ -797,9 +820,9 @@ DAYS = [
                  "无提示默写：Harris M&R、RANSAC 概率公式、张正友 2NK≥6K+4 (s.t. K>1)、景深/FOV/双目、结构光 bf/(f cot θ - x')、迭代 LK、PCA+BP+CNN+Attention。",
                  [act_local("CV 考前速查清单", "cv-obs-cheat"), act_local("零基础速通讲义", "cv-causal"), act_local("CV 核心备考指南", "cv-guide")], "must"),
             task("d12-cv-final2", "cv", "afternoon", "12:45-14:45", 2.0,
-                 "CV 官方 L14/L16 复习 PPT + 17_TrainingTips 精简版逐页查漏 + 7 条避坑",
-                 "对照 12-28 删减清单速过 25-26 L14 & L16 复习 PPT 与 17_TrainingTips 精简版（21页），查符号笔误。",
-                 [act_local("25-26 L14 复习PPT", "cv-review-2526-l14"), act_local("25-26 L16 答疑PPT", "cv-review-2526-l16"), act_local("17_TrainingTips 精简版", "cv-trim-17")], "must"),
+                 "CV 官方 L14/L16 复习 PPT + 12-30 结课纪要 + 17_TrainingTips 逐页查漏",
+                 "对照 12-28 划纲与 12-30 L16 结课纪要（BP 两原题 + 推导给起始式 + 考前 FTP 交齐作业），速过 25-26 L14/L16 复习 PPT 与 17_TrainingTips 精简版（21页），查符号笔误。",
+                 [act_local("CV L16 结课纪要 (12-30)", "cv-l16-recap"), act_local("CV L16 核心截图 (含BP两原题)", "cv-l16-imgs"), act_local("25-26 L14 复习PPT", "cv-review-2526-l14"), act_local("25-26 L16 答疑PPT", "cv-review-2526-l16"), act_local("17_TrainingTips 精简版", "cv-trim-17"), act_local("CV 平时作业 FTP 规则", "cv-ref")], "must"),
             task("d08-cn-lkj", "cn", "afternoon", "15:00-17:30", 2.5,
                  "CN LKJ 核心英文百题精选攻坚",
                  "刷 cn-exercises LKJ100 高频英文题（卡题对 TH讠NK 162 批注 PDF 记术语），保持 CN 手感。",
@@ -833,10 +856,10 @@ DAYS = [
                  "CV 考前复盘：速通讲义 + 红笔错题 + 5 图",
                  "只看考前速查清单、7 推导、5 标准图、BN/BP/Attention 踩分句与 7 条避坑；本步结束后 12:00 午饭小憩 30m。",
                  [act_local("CV 考前速查清单", "cv-obs-cheat"), act_local("零基础速通讲义", "cv-causal"), act_local("CV 核心备考指南", "cv-guide")], "must"),
-            task("d13-exam-cv", "cv", "afternoon", "13:30-16:15", 2.8,
+            task("d13-exam-cv", "cv", "afternoon", "14:00-16:00", 2.0,
                  "🔥 统考 #1：计算机视觉（14:00-16:00 · 2.0 学分）",
-                 "13:30-14:00 提前入场候考，14:00-16:00 正式考试（公式先写定义再推导，画图标坐标轴/光心/辅助线，计算分步写式），16:00-16:15 交卷离场缓冲。",
-                 [], "must", "正式考试"),
+                 "正式考试 14:00-16:00（公式先写定义再推导，画图标坐标轴/光心/辅助线，计算分步写式）；建议 13:30 到场候考，16:15 前离场。",
+                 [], "must", "正式考试", buffer="13:30 到场候考 · 16:15 前离场"),
             task("d13-mg-sprint1", "mg", "evening", "17:15-23:20", 6.1,
                  "毛概总决战：6 套错题 + 24 辨析 + 9 母题 + 4 张导图",
                  "过 24 辨析（禁「片面」，警惕三个代表缺项）；默背 9 母题与长征 90 周年/全面从严治党方向；清 6 套错题；硬红线：试卷与答题卷左上角双填教务原序号（对+1/错-1），简答 6-8 行控时护论述，论述两小题按题号分答。",
@@ -858,10 +881,10 @@ DAYS = [
                  "毛概考前极速扫描（框架 + 时间线 + 阅卷避坑）",
                  "4 页目录盲背查漏；过时间线与 10 大坑；听王晓梅 12-29 本学期最新 5m 阅卷避坑（或旧版 8m），入场前再核教务名单原序号与班级时间防写错 -1 分；过万能套话与 4 张导图。",
                  [act_local("4页目录自检版", "mg-tree-4p"), act_local("01 选择题必背", "mg-choice"), act_zy("王晓梅 12-29 最新5m", "https://classroom.zju.edu.cn/livingroom?course_id=86821&sub_id=2016552", "29:21-34:31"), act_zy("王晓梅 8min 阅卷避坑", "https://classroom.zju.edu.cn/livingroom?course_id=74781&sub_id=1826575", "31:35-39:20"), act_local("巳汜万能套话图", "mg-taohua")], "must"),
-            task("d14-exam-mg", "mg", "afternoon", "13:30-16:15", 2.8,
+            task("d14-exam-mg", "mg", "afternoon", "14:00-16:00", 2.0,
                  "🔥 统考 #2：毛概（14:00-16:00 · 3.0 学分）",
-                 "13:30-14:00 入场候考，14:00-16:00 正式考试（先在试卷与答题卷左上角双填教务原序号，对+1/错-1；辨析禁「片面」；简答 6-8 行控时，两论述按题号分开作答并均衡留足 30m+），16:00-16:15 离场缓冲。",
-                 [], "must", "正式考试"),
+                 "正式考试 14:00-16:00（先在试卷与答题卷左上角双填教务原序号，对+1/错-1；辨析禁「片面」；简答 6-8 行控时，两论述按题号分开作答并均衡留足 30m+）；建议 13:30 到场候考，16:15 前离场。",
+                 [], "must", "正式考试", buffer="13:30 到场候考 · 16:15 前离场"),
             task("d14-toc-hw2", "toc", "afternoon", "16:45-17:15", 0.5,
                  "DDL 核验：上传计算理论 HW2（23:59 截止）",
                  "核对本地 12 页 PDF 并上传学在浙大，确认「已交」。",
@@ -922,10 +945,10 @@ DAYS = [
                  "CN 考前扫雷：五大陷阱 + 端口 + SDN",
                  "速过五大陷阱、IP 三单位、端口号与 SDN；10:00 入场（禁计算器）。",
                  [act_local("CN 智云考情陷阱", "cn-zhiyun"), act_local("CN 端口速记", "cn-ports")], "must"),
-            task("d16-exam-cn", "cn", "morning", "10:15-12:40", 2.4,
+            task("d16-exam-cn", "cn", "morning", "10:30-12:30", 2.0,
                  "🔥 统考 #3：计算机网络（10:30-12:30 · 4.5 学分）",
-                 "10:15-10:30 入场落座，10:30-12:30 正式考试（70 短选择控时 ≤65m，留足 55m 攻 30 分填空/计算大题并验算算术；生词可举手问监考），12:30-12:40 离场缓冲。",
-                 [], "must", "正式考试"),
+                 "正式考试 10:30-12:30（70 短选择控时 ≤65m，留足 55m 攻 30 分填空/计算大题并验算算术；生词可举手问监考）；建议 10:15 到场落座，12:40 前离场。",
+                 [], "must", "正式考试", buffer="10:15 到场候考 · 12:40 前离场"),
             task("d16-toc-sprint1", "toc", "afternoon", "13:30-17:15", 3.8,
                  "TOC 决战上：138 真题清零（含 Q3/Q2）+ 25-26 A 卷官解",
                  "在 toc-exercises 刷通全部 138 题真题库（已含 12-29 郑乾 Q3 考纲内 21 题[跳过 P/NP Q19-20、Q22 拆两问] + 顾实 Q2 10 题）+ 20 题模考；精读 25-26 A 卷官方原卷与 10 页官解。",
@@ -945,7 +968,7 @@ DAYS = [
             task("d10-toc6", "toc", "evening", "选刷", 2.0,
                  "【选刷】TOC COMP481 后半 + 65 页名师精华拓展",
                  "余力拓展：翻阅 COMP481 后半题解与 65 页名师合集。",
-                 [act_local("COMP481 官方详解", "toc-comp481"), act_local("全校名师 65 页精华", "toc-65p"), act_zy("郑乾 12-29 20题模考", "https://classroom.zju.edu.cn/livingroom?course_id=87205&sub_id=2016194", "12-29回放")], "flex", "选刷拓展", tier="extra"),
+                 [act_local("COMP481 官方详解", "toc-comp481"), act_local("全校名师 65 页精华", "toc-65p"), act_zy("郑乾 12-29 Quiz 3 (22题原卷)", "https://classroom.zju.edu.cn/livingroom?course_id=87205&sub_id=2016194", "30:54-94:40")], "flex", "选刷拓展", tier="extra"),
             task("d16-py-os", "py", "evening", "选刷", 0.8,
                  "【选刷】Py 易错速查 + OS 保温 (7/7)",
                  "睡前按需速扫 Python 易错与 OS 错题。",
@@ -965,8 +988,8 @@ DAYS = [
                  [act_web("封闭性 3/5/4 盲测", "https://dou307.github.io/toc-exercises/#/classify/closure", "exercise"), act_web("考前收藏夹", "https://dou307.github.io/toc-exercises/#/wrong/favorites", "exercise"), act_local("TOC 考点速查手册", "toc-handbook")], "must"),
             task("d17-exam-toc", "toc", "morning", "08:00-10:00", 2.0,
                  "🔥 统考 #4：计算理论（08:00-10:00 · 玉泉 · 2.0 学分）",
-                 "归约先写类别结论，证明写清构造与双向推导。",
-                 [], "must", "正式考试"),
+                 "正式考试 08:00-10:00（允许中文作答配严谨数学符号；归约先写类别结论，证明写清构造与双向推导）；建议 07:45 到场，10:00 交卷后立刻转场紫金港。",
+                 [], "must", "正式考试", buffer="07:45 到场候考 · 10:00 立刻转场"),
             task("d17-transfer", "py", "morning", "10:15-12:30", 2.3,
                  "🚌 玉泉 → 紫金港转场 + 午餐 + 40m 午休",
                  "10:15-11:15 玉泉转场至紫金港；11:15-11:50 午餐补水；11:50-12:30 强制午休 40m。",
@@ -977,8 +1000,8 @@ DAYS = [
                  [act_web("Python 错题冲刺", "https://dou307.github.io/py-exercises/#/wrong/local", "exercise"), act_web("实验 50 分钟仿真", "https://dou307.github.io/py-exercises/#/exam/lab", "exercise"), act_local("12-29 官方考试须知 PDF", "py-notice-pdf"), act_local("12-29 官方复习指导 PDF", "py-review-guide"), act_local("Py 高频易错清单", "py-obs-cheat"), act_local("Py 编程模板速查", "py-templates")], "must"),
             task("d17-exam-py", "py", "afternoon", "15:30-17:30", 2.0,
                  "🔥 统考 #5：Python（15:30-17:30 · 上机考场 · 3.0 学分）",
-                 "全程 OMS 勿退出：理论 15:30-16:40（70m，提前 1m 开放）严禁开浏览器/Python/AI/通讯防自动截屏，结束直接无缝切实验 16:40-17:30（50m）先速 AC 1 题保底，每题必点「提交本题作答」。",
-                 [], "must", "正式考试"),
+                 "正式考试 15:30-17:30，全程勿退 OMS（切实验遇延迟勿关 OMS）：理论 15:30-16:40（70m，提前 1m 开放，选择性填空逐题保存，严禁开记事本/浏览器/AI）；无缝切实验 16:40-17:30（50m，已取消必须 AC 一题旧规，按测试点踩点给分，全卷单条合卷线），每题必点「提交本题作答」且勿踢网线。",
+                 [], "must", "正式考试", buffer="15:10 东门到场 · 16:40 理论切实验"),
             task("d17-os-launch", "os", "evening", "19:30-23:15", 3.8,
                  "OS 5.0 决战启动：限时 120m 盲考 24-25 完整真题 + 复盘",
                  "19:30-21:30 限时 120m 模考 24-25 卷（同步清 #/zju/zju-2024-final 37 题）；21:30-23:15（1.75h）深度复盘 Sv39 页表与 COW 缺页。",
@@ -1064,10 +1087,10 @@ DAYS = [
                  "OS 考前 2h：纸质 3 张 A4 分区索引 + 五大易错",
                  "默过 6 面分区索引与五大计算易错点；10:00 提前入场。",
                  [act_local("OS 补天计划", "os-plan")], "must"),
-            task("d20-exam-os", "os", "morning", "10:15-12:40", 2.4,
+            task("d20-exam-os", "os", "morning", "10:30-12:30", 2.0,
                  "🔥 统考 #6：操作系统（10:30-12:30 · 5.0 学分）",
-                 "10:15-10:30 入场落座，10:30-12:30 正式考试（小题先秒、疑难标记后翻 A4；计算题留 10m 复核算术与进制），12:30-12:40 离场缓冲。",
-                 [], "must", "正式考试"),
+                 "正式考试 10:30-12:30（小题先秒、疑难标记后翻 A4；计算题留 10m 复核算术与进制）；建议 10:15 到场候考，12:40 前离场。",
+                 [], "must", "正式考试", buffer="10:15 到场候考 · 12:40 前离场"),
             task("d20-after", "cn", "afternoon", "15:00-15:30", 0.5,
                  "考后提醒：01-17 23:59 计网期末 Project",
                  "韩劲松 12-28 官宣无现场展示，改为提交：实验报告 + 录屏 Presentation 视频 + 源码打包上传学在浙大（老师看视频打分）。",
@@ -1157,6 +1180,27 @@ def build_ics(include_private: bool) -> str:
             lines.append("END:VALARM")
         lines.append("END:VEVENT")
 
+    occupied_by_date: dict[str, list[tuple[int, int]]] = {}
+
+    def _to_min(hhmm: str) -> int | None:
+        m = re.match(r"^(\d{1,2}):(\d{2})$", str(hhmm or "").strip())
+        if not m:
+            return None
+        return int(m.group(1)) * 60 + int(m.group(2))
+
+    def _fmt_min(total: int) -> str:
+        c = max(0, min(24 * 60, total))
+        return f"{c // 60:02d}:{c % 60:02d}"
+
+    def mark_occupied(d_str: str, s_str: str, e_str: str) -> None:
+        sm, em = _to_min(s_str), _to_min(e_str)
+        if sm is None or em is None:
+            return
+        occupied_by_date.setdefault(d_str, []).append((sm, 1440 if em <= sm else em))
+
+    def overlaps_occupied(d_str: str, sm: int, em: int) -> bool:
+        return any(sm < oe and em > os_ for os_, oe in occupied_by_date.get(d_str, []))
+
     # 1. Six Official Exams (with 60m + 180m awareness via 60m alarm)
     for subj in SUBJECTS:
         if subj["id"] == "ldsdt":
@@ -1182,8 +1226,9 @@ def build_ics(include_private: bool) -> str:
             location=loc,
             alarm_min=60,
         )
+        mark_occupied(subj["examDate"], start, end)
 
-    # 2. Mandatory Classes & Cross-Campus Transfer & Print Shop
+    # 2. Mandatory Classes & Cross-Campus Transfer & Arrival & Print Shop
     add_event(
         "cls-mg-1227",
         "2026-12-27",
@@ -1194,16 +1239,18 @@ def build_ics(include_private: bool) -> str:
         location=PRIVATE_CLASS_LOCATIONS.get("cls-mg-1227", "玉泉校区（见钉钉群）") if include_private else "",
         alarm_min=30,
     )
+    mark_occupied("2026-12-27", "13:25", "15:50")
     add_event(
-        "cls-ldsdt-1231",
-        "2026-12-31",
+        "cls-ldsdt-0104",
+        "2027-01-04",
         "10:00",
         "12:25",
-        "【必到点名课】大模型 LDSDT + 确认队友进度",
-        "4次必点名刚需课；课上确认 A/B 队友交付进度，在总控台增减 6h 占位。",
-        location=PRIVATE_CLASS_LOCATIONS.get("cls-ldsdt-1231", "玉泉校区") if include_private else "",
-        alarm_min=20,
+        "【必到验收】大模型 LDSDT 期末项目现场验收（补 12-31 周四课）",
+        "12-31 学生节停课，01-04 补周四课（智云 88673 L8）；12-24 课上已明确 01-04 现场验收项目，务必带齐演示与报告材料。",
+        location=(PRIVATE_CLASS_LOCATIONS.get("cls-ldsdt-0104") or PRIVATE_CLASS_LOCATIONS.get("cls-ldsdt-1231", "玉泉校区")) if include_private else "",
+        alarm_min=30,
     )
+    mark_occupied("2027-01-04", "10:00", "12:25")
     add_event(
         "transfer-0112",
         "2027-01-12",
@@ -1214,6 +1261,18 @@ def build_ics(include_private: bool) -> str:
         location="玉泉 → 紫金港" if include_private else "",
         alarm_min=15,
     )
+    mark_occupied("2027-01-12", "10:15", "12:30")
+    add_event(
+        "arrive-py-0112",
+        "2027-01-12",
+        "15:10",
+        "15:25",
+        "【入场提醒】Python 机考提前 20m 到达考场入口（15:30 开考）",
+        "必带实体身份证/学生证/校园卡（电子卡无效），开考 20 分钟后禁入；理论 15:30-16:40 无缝切实验 16:40-17:30，全程勿退 OMS。",
+        location=PRIVATE_EXAMS.get("py", {}).get("location", "") if include_private else "",
+        alarm_min=15,
+    )
+    mark_occupied("2027-01-12", "15:10", "15:25")
     add_event(
         "print-os-a4",
         "2027-01-14",
@@ -1224,21 +1283,23 @@ def build_ics(include_private: bool) -> str:
         location="打印店" if include_private else "",
         alarm_min=15,
     )
+    mark_occupied("2027-01-14", "12:30", "13:45")
 
     # 3. Hard DDL Warnings (advance check reminders)
     ddl_events = [
         ("ddl-py-hw10", "2026-12-27", "22:15", "22:45", "【DDL提前复查】Python PTA 练习 10 (23:00 截止)", "编程 2 题已 AC，最后确认 9 道客观题无遗漏。"),
         ("ddl-cn-lab6", "2026-12-27", "22:45", "23:15", "【DDL提前复查】计网 Lab 6 提交确认 (23:59 截止)", "登录学在浙大确认 Lab 6 已上传。"),
-        ("ddl-py-notice", "2026-12-31", "21:30", "21:45", "【硬DDL提前复查】Python 学在《考试须知》作业 (23:59 截止)", "计平时作业分！本人登录学在浙大回复「我已阅读考试须知，知晓考试时间，并会遵守考试纪律」。"),
-        ("ddl-bs-perf", "2026-12-31", "22:00", "22:30", "【DDL提前复查】B/S 性能实验提交确认 (23:59 截止)", "确认本地归档包已上传学在浙大。"),
-        ("ddl-ldsdt-cn", "2027-01-03", "21:30", "22:15", "【硬DDL提前复查】大模型期末技术报告 & 计网 hw6 (23:59 截止)", "确保两项均在学在浙大显示「已交」。"),
+        ("ddl-py-notice", "2026-12-31", "21:30", "21:45", "【已交复核】Python 学在《考试须知》作业 (23:59 截止)", "12-30 学在核验已显示「已交」；考前留存确认截图即可。"),
+        ("ddl-bs-perf", "2026-12-31", "22:00", "22:30", "【已交复核】B/S 性能实验提交确认 (23:59 截止)", "12-30 学在核验性能对比与期末大程均显示「已交」；复核附件无误即可。"),
+        ("ddl-ldsdt-cn", "2027-01-03", "21:30", "22:15", "【硬DDL提前复查】大模型期末技术报告 & A/B 会话记录6 & 计网 hw6 (23:59 截止)", "确认 C 同学期末报告 PDF 与计网 hw6 在学在显示「已交」，核对 A/B 队友会话记录 6 与明日 01-04 验收演示材料。"),
         ("ddl-toc-hw2", "2027-01-09", "16:45", "17:15", "【DDL提前复查】计算理论 HW2 上传确认 (23:59 截止)", "考完毛概后检查本地 12 页 PDF 并上传学在浙大。"),
         ("ddl-cn-proj", "2027-01-17", "20:00", "21:00", "【DDL提前复查】计网期末 Project 提交确认 (23:59 截止)", "确认报告（1000字+）、视频 demo 与源码包全部上传学在浙大。"),
     ]
     for uid, d, s, e, title, desc in ddl_events:
         add_event(uid, d, s, e, title, desc, alarm_min=15)
+        mark_occupied(d, s, e)
 
-    # 4. Daily 3-Block Rhythm Kickoffs (Morning / Afternoon / Evening — non-spammy!)
+    # 4. Daily 3-Block Rhythm Kickoffs (Morning / Afternoon / Evening — non-overlapping!)
     slot_meta = {
         "morning": ("08:00", "08:15", "上午攻坚开干"),
         "afternoon": ("13:00", "13:15", "下午主线开干"),
@@ -1250,13 +1311,24 @@ def build_ics(include_private: bool) -> str:
             slot_tasks = [t for t in day["tasks"] if t["slot"] == slot_key and t.get("tag") != "正式考试" and t.get("tier", "core") != "extra"]
             if not slot_tasks:
                 continue
-            titles = "；".join(t["title"] for t in slot_tasks)
+            start_str, end_str = st, en
+            for t in slot_tasks:
+                m_span = re.match(r"^(\d{1,2}:\d{2})-(\d{1,2}:\d{2})$", str(t.get("time") or "").strip())
+                if m_span:
+                    sm0 = _to_min(m_span.group(1))
+                    if sm0 is not None:
+                        start_str = _fmt_min(sm0)
+                        end_str = _fmt_min(sm0 + 15)
+                    break
+            sm_chk, em_chk = _to_min(start_str), _to_min(end_str)
+            if sm_chk is not None and em_chk is not None and overlaps_occupied(d, sm_chk, em_chk):
+                continue
             total_h = sum(t["hours"] for t in slot_tasks)
             add_event(
                 f"rhythm-{d}-{slot_key}",
                 d,
-                st,
-                en,
+                start_str,
+                end_str,
                 f"【{label}·{total_h:.1f}h】{slot_tasks[0]['title'][:28]}",
                 f"本时段计划（约 {total_h:.1f}h）：\n" + "\n".join(f"- [{t['time']}] {t['title']}" for t in slot_tasks) + "\n\n打开总控台勾选打卡与一键直开资料。",
                 alarm_min=5,
@@ -1312,7 +1384,7 @@ def main() -> int:
         "strategy": {
             "mode": "12-29 14:00 零基础正课重启 · 12-13h/天 · 按章精学（笔记+精简PPT+双梯队刷题）",
             "rhythm": "按章扎实推进（Obsidian 笔记 + 精简版 PPT + 第一梯队刷题）；各科考前速查清单与概括性全书总复习统一后置到首轮学完后的考前冲刺阶段再集中复盘",
-            "ldsdtNote": "LDSDT 占位 6h（01-01 2h + 01-02 4h），12-31 课后按进度调整。",
+            "ldsdtNote": "12-31 学生节停课，LDSDT 补周四课改至 01-04 10:00-12:25 现场验收；报告占位 6h（01-01 2h + 01-02 4h），01-03 23:59 截止。",
         },
         "companion": {
             "defaultUrl": "http://127.0.0.1:8768",

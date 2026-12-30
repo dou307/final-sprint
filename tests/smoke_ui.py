@@ -76,9 +76,18 @@ def run_qa() -> int:
             assert page.locator(".calendar-cell:not(.placeholder)").count() == 20
             assert page.evaluate("() => getComputedStyle(document.querySelector('#calendarGrid')).gridTemplateColumns.split(' ').length") == 7
             assert page.locator(".tier-zone.tier-core").is_visible()
+            # Check extra tier on a day that defines extra tasks (2026-12-29), then return to today
+            page.locator(".calendar-cell[data-date='2026-12-29']").click()
             assert page.locator(".tier-zone.tier-extra").is_visible()
+            page.locator("#jumpToday").click()
             assert_no_overflow("desktop-light-today")
             page.screenshot(path=str(QA_DIR / "01_desktop_light_today.png"), full_page=False)
+            # Also capture exam day (2027-01-08) to verify exact exam time + separate buffer badge
+            page.locator(".calendar-cell[data-date='2027-01-08']").click()
+            assert page.locator("[data-task-id='d13-exam-cv'] .time-badge").inner_text().strip() == "14:00-16:00"
+            assert "13:30" in page.locator("[data-task-id='d13-exam-cv'] .buffer-badge").inner_text()
+            page.screenshot(path=str(QA_DIR / "01b_desktop_light_examday.png"), full_page=False)
+            page.locator("#jumpToday").click()
 
             page.locator("#sidebarToggle").click()
             assert page.locator("html").get_attribute("data-sidebar-collapsed") == "1"
@@ -186,6 +195,10 @@ def run_qa() -> int:
             page.screenshot(path=str(QA_DIR / "04_desktop_dark_today.png"), full_page=False)
             page.locator("a[data-view-link='overview']").first.click()
             page.wait_for_selector(".exam-card")
+            exam_texts = page.locator("#examGrid .exam-card").all_inner_texts()
+            assert any("2027-01-08 · 14:00-16:00" in t for t in exam_texts), f"CV full exam time missing: {exam_texts}"
+            assert any("2027-01-12 · 08:00-10:00" in t for t in exam_texts), f"TOC full exam time missing: {exam_texts}"
+            assert any("2027-01-12 · 15:30-17:30" in t for t in exam_texts), f"Python full exam time missing: {exam_texts}"
             assert_no_overflow("desktop-dark-overview")
             page.screenshot(path=str(QA_DIR / "05_desktop_dark_overview.png"), full_page=False)
             page.locator("a[data-view-link='sync']").first.click()
@@ -244,7 +257,8 @@ def run_qa() -> int:
                 """taskId => {
                     const value = JSON.parse(localStorage.getItem('final-sprint-state-v1') || '{}');
                     const focus = value.focusMinutesByDay || {};
-                    const total = Object.values(focus['2026-12-29'] || {}).reduce((sum, item) => sum + Number(item || 0), 0);
+                    const today = window.SprintState.isoToday();
+                    const total = Object.values(focus[today] || {}).reduce((sum, item) => sum + Number(item || 0), 0);
                     return Boolean(value.completed && value.completed[taskId] && total > 0);
                 }""",
                 arg=task_id,

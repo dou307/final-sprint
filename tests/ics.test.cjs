@@ -56,6 +56,29 @@ test("dynamic public ICS matches static public ICS in UIDs, event count, alarms,
     assert.equal(dev.location, "", `public dynamic ICS must not emit LOCATION for ${uid}`);
     assert.equal(dev.summary, sev.summary, `summary mismatch for ${uid}`);
   }
+
+  // Zero overlapping VEVENT intervals across the entire calendar
+  const toMs = (stamp) => {
+    const m = /^(\d{4})(\d{2})(\d{2})T(\d{2})(\d{2})(\d{2})(Z)?$/.exec(stamp);
+    assert.ok(m, `unexpected ICS timestamp: ${stamp}`);
+    if (m[7] === "Z") {
+      return Date.UTC(+m[1], +m[2] - 1, +m[3], +m[4], +m[5], +m[6]);
+    }
+    return Date.parse(`${m[1]}-${m[2]}-${m[3]}T${m[4]}:${m[5]}:${m[6]}+08:00`);
+  };
+  for (const [label, evs] of [["static", staticEvents], ["dynamic", dynamicEvents]]) {
+    const intervals = evs
+      .map((ev) => ({ uid: ev.uid, start: toMs(ev.dtstart), end: toMs(ev.dtend) }))
+      .sort((a, b) => a.start - b.start || a.end - b.end);
+    for (let i = 1; i < intervals.length; i += 1) {
+      const prev = intervals[i - 1];
+      const curr = intervals[i];
+      assert.ok(
+        curr.start >= prev.end,
+        `${label} ICS overlap detected: ${prev.uid} overlaps ${curr.uid}`,
+      );
+    }
+  }
 });
 
 test("dynamic ICS excludes tier=extra tasks from rhythm kickoffs and handles midnight wrap", () => {

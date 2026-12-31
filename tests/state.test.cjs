@@ -141,32 +141,25 @@ test("postpone and undo restore the effective date", () => {
 });
 
 test("stale postponements superseded by schedule rebaseline do not pull tasks backwards", () => {
-  const rebaselinedDay = schedule.days.find((d) => d.date === "2026-12-29");
-  assert.ok(rebaselinedDay, "expected 2026-12-29 in schedule");
-  const cn2 = rebaselinedDay.tasks.find((t) => t.id === "d01-cn2");
-  assert.ok(cn2, "expected d01-cn2 on 2026-12-29");
+  const id = "d01-cn2";
+  const official = "2027-01-01";
+  const find = (state, date) => State.getTasksForDate(schedule, state, date).find((t) => t.id === id);
+  const day = schedule.days.find((d) => d.date === official);
+  assert.ok(day.tasks.some((t) => t.id === id));
 
-  // Simulate pre-rebaseline localStorage where user postponed d01-cn2 from 12-27 to 12-28 (or 12-29)
+  // Old devices may still hold the previous official date or an earlier postponement.
   let state = State.blankState();
-  state.postponed["d01-cn2"] = "2026-12-28";
-  assert.equal(State.getTasksForDate(schedule, state, "2026-12-28").some((t) => t.id === "d01-cn2"), false);
-  const on29 = State.getTasksForDate(schedule, state, "2026-12-29").find((t) => t.id === "d01-cn2");
-  assert.ok(on29, "d01-cn2 should stay on its official rebaselined date 2026-12-29");
-  assert.equal(on29.postponed, false);
+  for (const target of ["2026-12-28", "2026-12-29", "2026-12-31", official]) {
+    state.postponed[id] = target;
+    if (target !== official) assert.equal(find(state, target), undefined);
+    assert.equal(find(state, official).postponed, false);
+  }
 
-  // Equal targetDate === source.date is also superseded
-  state.postponed["d01-cn2"] = "2026-12-29";
-  const on29Equal = State.getTasksForDate(schedule, state, "2026-12-29").find((t) => t.id === "d01-cn2");
-  assert.ok(on29Equal);
-  assert.equal(on29Equal.postponed, false);
-
-  // Forward postponement after rebaseline (12-29 -> 12-30) continues to work normally
-  state = State.postponeTask(state, "d01-cn2", "2026-12-29");
-  assert.equal(State.getTasksForDate(schedule, state, "2026-12-29").some((t) => t.id === "d01-cn2"), false);
-  const on30 = State.getTasksForDate(schedule, state, "2026-12-30").find((t) => t.id === "d01-cn2");
-  assert.ok(on30);
-  assert.equal(on30.postponed, true);
-  assert.equal(on30.postponedFrom, "2026-12-29");
+  state = State.postponeTask(state, id, official);
+  assert.equal(find(state, official), undefined);
+  const next = find(state, "2027-01-02");
+  assert.equal(next.postponed, true);
+  assert.equal(next.postponedFrom, official);
 });
 
 test("backlog move and restore are reversible", () => {

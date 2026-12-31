@@ -8,11 +8,126 @@ const schedule = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "data", "
 
 test("completion toggle changes task progress", () => {
   let state = State.blankState();
-  const task = schedule.days[0].tasks[0];
+  const day = schedule.days.find((item) => item.date === "2026-12-29");
+  const task = day.tasks[0];
   state = State.toggleCompletion(state, task.id, true);
-  assert.equal(State.progressForDay(schedule, state, schedule.days[0].date).doneCount, 1);
+  assert.equal(State.progressForDay(schedule, state, day.date).doneCount, 1);
   state = State.toggleCompletion(state, task.id, false);
-  assert.equal(State.progressForDay(schedule, state, schedule.days[0].date).doneCount, 0);
+  assert.equal(State.progressForDay(schedule, state, day.date).doneCount, 0);
+});
+
+test("archived defaults allow explicit cancellation, including postponed tasks", () => {
+  const [day, next] = schedule.days;
+  let state = State.blankState();
+  const before = State.progressForDay(schedule, state, day.date);
+  assert.deepEqual(before.tasks.filter(t => t.completed).map(t => t.id), ["d01-cn1", "d01-mg-cls", "d01-ddl"]);
+  assert.equal(before.coreDoneHours, before.coreTotalHours);
+  assert.equal(Object.keys(state.completed).length, 0);
+  state = State.toggleCompletion(state, "d01-cn1", false);
+  assert.equal(State.progressForDay(schedule, state, day.date).doneCount, 2);
+  for (const id of ["d01-cn1", "d01-ddl"]) state = State.postponeTask(state, id, day.date);
+  assert.deepEqual(State.getTasksForDate(schedule, state, next.date).map(t => t.completed), [false, true]);
+  state = State.toggleCompletion(state, "d01-cn1");
+  assert.equal(State.progressForDay(schedule, state, next.date).doneCount, 2);
+
+  // Two-argument unseeded toggle on a defaultCompleted task flips true -> false -> true
+  let twoArg = State.toggleCompletion(State.blankState(), "d01-cn1");
+  assert.equal(State.getTasksForDate(schedule, twoArg, day.date).find(t => t.id === "d01-cn1").completed, false);
+  assert.equal(State.progressForDay(schedule, twoArg, day.date).doneCount, 2);
+  twoArg = State.toggleCompletion(twoArg, "d01-cn1");
+  assert.equal(State.getTasksForDate(schedule, twoArg, day.date).find(t => t.id === "d01-cn1").completed, true);
+  assert.equal(State.progressForDay(schedule, twoArg, day.date).doneCount, 3);
+});
+
+test("cross-device merge preserves newer uncheck and undone postponement", () => {
+  const [day, next] = schedule.days;
+  const oldChecked = State.toggleCompletion(State.blankState(), "d01-cn1", true);
+  const newUnchecked = State.toggleCompletion(oldChecked, "d01-cn1", false);
+  const mergeLR = State.mergeStates(oldChecked, newUnchecked);
+  const mergeRL = State.mergeStates(newUnchecked, oldChecked);
+  assert.deepEqual(mergeLR, mergeRL);
+  assert.equal(mergeLR.completed["d01-cn1"], false);
+  assert.equal(State.getTasksForDate(schedule, mergeLR, day.date).find(t => t.id === "d01-cn1").completed, false);
+
+  // Undoing a postponement must not be resurrected by an older postponed state
+  const oldPostponed = State.postponeTask(State.blankState(), "d01-cn1", day.date);
+  const newUndone = State.undoPostpone(oldPostponed, "d01-cn1");
+  const undoLR = State.mergeStates(oldPostponed, newUndone);
+  const undoRL = State.mergeStates(newUndone, oldPostponed);
+  assert.deepEqual(undoLR, undoRL);
+  assert.equal(State.getTasksForDate(schedule, undoLR, day.date).some(t => t.id === "d01-cn1"), true);
+  assert.equal(State.getTasksForDate(schedule, undoLR, next.date).some(t => t.id === "d01-cn1"), false);
+
+  // Legacy pre-upgrade archive: Device A unchecks & undoes postpone on d01-cn1,
+  // while Device B (either upgraded or old-format) ONLY touches another task d01-cn2 later.
+  const legacyBase = {
+    version: 1,
+    completed: { "d01-cn1": true },
+    postponed: { "d01-cn1": next.date },
+    updatedAt: "2026-12-31T00:00:00.000Z",
+  };
+  let devA = State.toggleCompletion(legacyBase, "d01-cn1", false);
+  devA = State.undoPostpone(devA, "d01-cn1");
+  const devBUpgraded = State.toggleCompletion(legacyBase, "d01-cn2", true);
+  const devBLegacy = {
+    version: 1,
+    completed: { "d01-cn1": true, "d01-cn2": true },
+    postponed: { "d01-cn1": next.date },
+    updatedAt: "2099-01-01T00:00:00.000Z",
+  };
+  for (const devB of [devBUpgraded, devBLegacy]) {
+    const ab = State.mergeStates(devA, devB);
+    const ba = State.mergeStates(devB, devA);
+    assert.deepEqual(ab, ba);
+    assert.equal(ab.completed["d01-cn1"], false);
+    assert.equal(ab.completed["d01-cn2"], true);
+    assert.equal(State.getTasksForDate(schedule, ab, day.date).find(t => t.id === "d01-cn1")?.completed, false);
+    assert.equal(State.getTasksForDate(schedule, ab, next.date).some(t => t.id === "d01-cn1"), false);
+  }
+
+  // Same instant expressed in different ISO timezone offsets must merge identically regardless of which side uses +08:00 vs Z
+  const instantPlus8 = "2026-12-31T08:00:00.000+08:00";
+  const instantUtc = "2026-12-31T00:00:00.000Z";
+  const makePair = (tsA, tsB) => State.mergeStates(
+    {
+      version: 1,
+      completed: { "d01-cn1": false },
+      completedMeta: { "d01-cn1": { value: false, updatedAt: tsA } },
+      scheduleOverrides: { "d01-cn1": { mode: "none", updatedAt: tsA } },
+      updatedAt: tsA,
+    },
+    {
+      version: 1,
+      completed: { "d01-cn1": true },
+      completedMeta: { "d01-cn1": { value: true, updatedAt: tsB } },
+      postponed: { "d01-cn1": next.date },
+      scheduleOverrides: { "d01-cn1": { mode: "postponed", date: next.date, updatedAt: tsB } },
+      updatedAt: tsB,
+    },
+  );
+  assert.deepEqual(makePair(instantPlus8, instantUtc), makePair(instantUtc, instantPlus8));
+
+  // Top-level updatedAt must compare actual instant, not raw string order
+  const earlierPlus8 = { version: 1, updatedAt: "2026-12-31T07:59:59.999+08:00" };
+  const laterUtc = { version: 1, updatedAt: "2026-12-31T00:00:00.000Z" };
+  assert.equal(State.mergeStates(earlierPlus8, laterUtc).updatedAt, "2026-12-31T00:00:00.000Z");
+  assert.equal(State.mergeStates(laterUtc, earlierPlus8).updatedAt, "2026-12-31T00:00:00.000Z");
+});
+
+test("finite order is scoped to slot and falls back to time and id", () => {
+  const date = "2027-01-07";
+  const tasks = [
+    ["z", 2], ["b", 1], ["a", 1], ["c", undefined, "08:00"], ["d", "0", "07:00"],
+    ["first", 99, "09:00", "morning"],
+  ].map(([id, order, time = "选刷", slot = "evening"]) => ({ id, order, time, slot, tier: "extra" }));
+  const state = State.blankState();
+  const ids = State.getTasksForDate({ days: [{date, tasks}] }, state, date).map(t => t.id);
+  assert.deepEqual(ids, ["first", "a", "b", "z", "d", "c"]);
+  const progress = State.progressForDay(schedule, state, date);
+  assert.deepEqual(progress.tasks.filter(t => t.tier === "extra").map(t => t.id),
+    ["d11-os-warm2", "d12-py-warm", "d10-toc6", "d08-os8"]);
+  assert.equal(progress.allPlannedHours, progress.totalHours);
+  assert.ok(Math.abs(progress.totalHours - progress.coreTotalHours - progress.extraTotalHours) < 1e-8);
 });
 
 test("postpone and undo restore the effective date", () => {
@@ -249,6 +364,47 @@ test("import and export validate the state contract", () => {
       slotOverrides: { "task-1": { slot: "midnight", updatedAt: "2026-12-27T00:00:00.000Z" } },
     })),
     /非法 slot/,
+  );
+  assert.throws(
+    () => State.importState(JSON.stringify({
+      version: 1,
+      completedMeta: { "d01-cn1": { value: "false", updatedAt: "2026-12-31T00:00:00.000Z" } },
+    })),
+    /布尔值/,
+  );
+  for (const badTs of ["zzz", "2026-02-30T00:00:00Z", "9999", "12/31/2099", "2026-12-31T00:00:00", null]) {
+    assert.throws(
+      () => State.importState(JSON.stringify({
+        version: 1,
+        completedMeta: { "d01-cn1": { value: false, updatedAt: badTs } },
+      })),
+      /updatedAt 格式无效/,
+    );
+    assert.throws(
+      () => State.importState(JSON.stringify({
+        version: 1,
+        scheduleOverrides: { "d01-cn1": { mode: "none", updatedAt: badTs } },
+      })),
+      /updatedAt 格式无效/,
+    );
+  }
+  assert.throws(
+    () => State.importState(JSON.stringify({
+      version: 1,
+      completedMeta: { "d01-cn1": { value: false, implicitToggle: "yes", updatedAt: "2026-12-31T00:00:00.000Z" } },
+    })),
+    /implicitToggle 格式无效/,
+  );
+  assert.throws(
+    () => State.importState(JSON.stringify({
+      version: 1,
+      completedMeta: { "d01-cn1": { value: false, implicitToggle: null, updatedAt: "2026-12-31T00:00:00.000Z" } },
+    })),
+    /implicitToggle 格式无效/,
+  );
+  assert.throws(
+    () => State.importState(JSON.stringify({ version: 1, updatedAt: "2026-02-30T00:00:00Z" })),
+    /updatedAt 格式无效/,
   );
 });
 

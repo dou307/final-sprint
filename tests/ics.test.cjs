@@ -40,6 +40,7 @@ test("dynamic public ICS matches static public ICS in UIDs, event count, alarms,
   assert.equal(dynamicIcs.replace(/\r\n/g, "").includes("\n"), false);
   assert.equal(dynamicIcs.replace(/\r\n/g, "").includes("\r"), false);
   assert.equal(dynamicIcs.includes("\nLOCATION:"), false);
+  assert.equal(dynamicIcs, staticIcs);
 
   const staticEvents = parseEvents(staticIcs);
   const dynamicEvents = parseEvents(dynamicIcs);

@@ -14,6 +14,7 @@ import json
 import mimetypes
 import os
 import re
+import socket
 import subprocess
 import sys
 import threading
@@ -27,7 +28,10 @@ LOCAL_DIR = ROOT / "local"
 DEFAULT_PORT = 8768
 TIMER_STATE_PATH = LOCAL_DIR / "timer-state.json"
 LOOPBACK_ORIGIN_RE = re.compile(r"^http://(127\.0\.0\.1|localhost)(:\d+)?$")
+CONTENT_LENGTH_RE = re.compile(r"^[0-9]+$")
 TIMER_MAX_BODY = 65536
+BODY_DRAIN_LIMIT = 262144
+BODY_DRAIN_BUDGET_SEC = 0.25
 
 ALLOWED_ORIGINS = {
     "https://dou307.github.io",
@@ -352,6 +356,57 @@ def make_handler(static_dir: Path, port: int, quiet: bool = False):
                 if (self.headers.get("Access-Control-Request-Private-Network") or "").lower() == "true":
                     self.send_header("Access-Control-Allow-Private-Network", "true")
 
+        def _parse_content_length(self) -> int | None:
+            values = self.headers.get_all("Content-Length") or []
+            if len(values) != 1:
+                return None
+            raw = values[0].strip()
+            if not CONTENT_LENGTH_RE.fullmatch(raw):
+                return None
+            return int(raw)
+
+        def _drain_request_body(
+            self,
+            length: int | None,
+            max_drain: int = BODY_DRAIN_LIMIT,
+            budget_sec: float = BODY_DRAIN_BUDGET_SEC,
+        ) -> None:
+            known = length is not None and length > 0
+            remaining = min(length, max_drain) if known else max_drain
+            if remaining <= 0:
+                return
+            read_fn = getattr(self.rfile, "read1", self.rfile.read)
+            old_timeout = self.connection.gettimeout()
+            deadline = time.monotonic() + budget_sec
+            idle_cap = 0.05 if known else 0.02
+            try:
+                while remaining > 0:
+                    left_time = deadline - time.monotonic()
+                    if left_time <= 0:
+                        break
+                    self.connection.settimeout(min(left_time, idle_cap))
+                    chunk = read_fn(min(remaining, 8192))
+                    if not chunk:
+                        break
+                    remaining -= len(chunk)
+            except OSError:
+                pass
+            finally:
+                try:
+                    self.connection.settimeout(old_timeout)
+                except OSError:
+                    pass
+
+        def _reject_invalid_body(self, length: int | None, origin: str | None = None) -> None:
+            self._drain_request_body(length)
+            self.close_connection = True
+            self._send_json(400, {"ok": False, "error": "Invalid request body"}, origin)
+            try:
+                self.connection.shutdown(socket.SHUT_WR)
+            except OSError:
+                pass
+            self._drain_request_body(None, max_drain=65536, budget_sec=0.05)
+
         def _send_json(self, code: int, payload: dict, origin: str | None = None) -> None:
             raw = json.dumps(payload, ensure_ascii=False).encode("utf-8")
             self.send_response(code)
@@ -359,8 +414,11 @@ def make_handler(static_dir: Path, port: int, quiet: bool = False):
             self.send_header("Content-Type", "application/json; charset=utf-8")
             self.send_header("Cache-Control", "no-store")
             self.send_header("Content-Length", str(len(raw)))
+            if self.close_connection:
+                self.send_header("Connection", "close")
             self.end_headers()
             self.wfile.write(raw)
+            self.wfile.flush()
 
         def do_OPTIONS(self) -> None:
             path = urlsplit(self.path).path
@@ -484,13 +542,9 @@ def make_handler(static_dir: Path, port: int, quiet: bool = False):
                 if not ok:
                     self._send_json(403, {"ok": False, "error": "Origin not allowed"})
                     return
-                length_text = self.headers.get("Content-Length") or "0"
-                try:
-                    length = int(length_text)
-                except ValueError:
-                    length = 0
-                if length <= 0 or length > TIMER_MAX_BODY:
-                    self._send_json(400, {"ok": False, "error": "Invalid request body"}, origin)
+                length = self._parse_content_length()
+                if length is None or length <= 0 or length > TIMER_MAX_BODY:
+                    self._reject_invalid_body(length, origin)
                     return
                 try:
                     body = json.loads(self.rfile.read(length).decode("utf-8"))
@@ -513,9 +567,9 @@ def make_handler(static_dir: Path, port: int, quiet: bool = False):
             if not ok:
                 self._send_json(403, {"ok": False, "error": "Origin not allowed"})
                 return
-            length = int(self.headers.get("Content-Length") or "0")
-            if length <= 0 or length > 4096:
-                self._send_json(400, {"ok": False, "error": "Invalid request body"}, origin)
+            length = self._parse_content_length()
+            if length is None or length <= 0 or length > 4096:
+                self._reject_invalid_body(length, origin)
                 return
             try:
                 body = json.loads(self.rfile.read(length).decode("utf-8"))

@@ -1,6 +1,9 @@
 import json
+import select
+import socket
 import tempfile
 import threading
+import time
 import unittest
 from http.client import HTTPConnection
 from http.server import ThreadingHTTPServer
@@ -128,6 +131,66 @@ class TimerApiTest(unittest.TestCase):
         self.assertEqual(response.status, 400)
         response.read()
         connection.close()
+
+    def test_invalid_content_length_and_slow_drain_budget(self):
+        origin = f"http://127.0.0.1:{self.port}"
+        for path in ("/api/timer", "/api/open", "/api/reveal"):
+            for bad_cl, payload in (("+2", b"{}"), ("0_2", b"{}"), ("abc", b"{}"), ("abc", b"x" * 65537)):
+                with socket.create_connection(("127.0.0.1", self.port), timeout=3) as sock:
+                    req = (
+                        f"POST {path} HTTP/1.1\r\n"
+                        f"Host: 127.0.0.1:{self.port}\r\n"
+                        f"Origin: {origin}\r\n"
+                        f"Content-Type: application/json\r\n"
+                        f"Content-Length: {bad_cl}\r\n"
+                        f"\r\n"
+                    ).encode("ascii") + payload
+                    sock.sendall(req)
+                    chunks = []
+                    while True:
+                        data = sock.recv(4096)
+                        if not data:
+                            break
+                        chunks.append(data)
+                    raw_resp = b"".join(chunks)
+                    self.assertTrue(raw_resp.startswith(b"HTTP/1.0 400 "), (path, bad_cl, raw_resp[:80]))
+
+        # Slow trickle exceeding body limit must respond 400 within total drain budget rather than blocking indefinitely
+        started = time.monotonic()
+        with socket.create_connection(("127.0.0.1", self.port), timeout=3) as sock:
+            headers = (
+                f"POST /api/timer HTTP/1.1\r\n"
+                f"Host: 127.0.0.1:{self.port}\r\n"
+                f"Origin: {origin}\r\n"
+                f"Content-Type: application/json\r\n"
+                f"Content-Length: 100000\r\n"
+                f"\r\n"
+            ).encode("ascii")
+            sock.sendall(headers)
+            resp = b""
+            for _ in range(20):
+                readable, _, _ = select.select([sock], [], [], 0.06)
+                if readable:
+                    chunk = sock.recv(4096)
+                    if not chunk:
+                        break
+                    resp += chunk
+                    if b"Invalid request body" in resp:
+                        break
+                    continue
+                try:
+                    sock.sendall(b"x" * 16)
+                except OSError:
+                    break
+            sock.settimeout(1.0)
+            while b"Invalid request body" not in resp:
+                chunk = sock.recv(4096)
+                if not chunk:
+                    break
+                resp += chunk
+        elapsed = time.monotonic() - started
+        self.assertTrue(resp.startswith(b"HTTP/1.0 400 "), resp[:80])
+        self.assertLess(elapsed, 0.75)
 
 
 if __name__ == "__main__":

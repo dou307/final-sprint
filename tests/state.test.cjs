@@ -125,9 +125,68 @@ test("finite order is scoped to slot and falls back to time and id", () => {
   assert.deepEqual(ids, ["first", "a", "b", "z", "d", "c"]);
   const progress = State.progressForDay(schedule, state, date);
   assert.deepEqual(progress.tasks.filter(t => t.tier === "extra").map(t => t.id),
-    ["d11-os-warm2", "d12-py-warm", "d10-toc6", "d08-os8"]);
+    ["d11-os-warm2", "d12-py-warm", "d10-toc6", "d08-os8", "d10-cn6-408"]);
   assert.equal(progress.allPlannedHours, progress.totalHours);
   assert.ok(Math.abs(progress.totalHours - progress.coreTotalHours - progress.extraTotalHours) < 1e-8);
+});
+
+test("January core schedule respects exam days, revision windows and clock coverage", () => {
+  const mins = (value) => {
+    assert.match(value, /^(?:[01]\d|2[0-3]):[0-5][05]$/);
+    const [h, m] = value.split(":").map(Number);
+    return 60 * h + m;
+  };
+  const slices = [];
+  const beforeExam = new Set([7, 8, 10, 11, 14]);
+  for (const day of schedule.days.slice(6)) {
+    const n = Number(day.date.slice(-2));
+    const core = day.tasks.filter(t => t.tier === "core");
+    const limit = n <= 7 ? 142 : 136;
+    const total = core.reduce((sum, t) => sum + Math.round(t.hours * 10), 0);
+    assert.ok(total <= limit, day.date);
+    if (n === 12) assert.equal(total, 124);
+    if (n === 13) assert.ok(total >= 135);
+    if (n === 14) assert.equal(total, 121);
+    if (n === 15) assert.equal(total, 48);
+    if (n === 12 || n === 13) assert.equal(core.length, day.tasks.length);
+    let end = 0;
+    for (const task of day.tasks) {
+      assert.ok(task.hours <= (n === 13 ? 3.8 : 4), task.id);
+      if (task.tier === "extra" && task.time === "选刷") {
+        for (const step of task.subtasks) assert.doesNotMatch(step.time, /\d+:\d+/, step.id);
+        continue;
+      }
+      const [start, stop] = task.time.split("-").map(mins);
+      assert.ok(Math.abs((stop - start) / 60 - task.hours) <= 0.09, task.id);
+      let cursor = start;
+      for (const step of task.subtasks) {
+        const [a, b] = step.time.split("-").map(mins);
+        assert.equal(a, cursor, step.id);
+        assert.ok(b > a, step.id);
+        cursor = b;
+      }
+      assert.equal(cursor, stop, task.id);
+      if (task.tier === "extra") continue;
+      assert.ok(start >= end, task.id);
+      end = stop;
+      if (task.subject === "mg" && task.tag !== "正式考试") {
+        slices.push(task);
+      }
+    }
+    assert.ok(end <= mins(beforeExam.has(n) ? "22:55" : "23:20"), day.date);
+    if (n === 12) assert.ok(end <= mins("22:45"));
+    if (n === 13) {
+      assert.equal(core[0].id, "d09-os9");
+      assert.ok(end <= mins("23:15"));
+    }
+    if (n === 14) assert.equal(core[0].time, "08:00-11:30");
+    if (n === 15) assert.equal(core[0].time, "08:00-10:00");
+    if (n === 8) assert.ok(mins(core[0].time.split("-")[0]) >= mins("07:00"));
+    if (n === 9) assert.deepEqual(core.filter(t => t.slot === "morning").map(t => t.id),
+      ["d14-mg-pre", "d14-mg-pre2"]);
+  }
+  assert.equal(slices.length, 17);
+  assert.equal(slices.reduce((sum, t) => sum + Math.round(t.hours * 10), 0), 194);
 });
 
 test("postpone and undo restore the effective date", () => {

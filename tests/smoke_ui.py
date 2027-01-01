@@ -86,7 +86,20 @@ def run_qa() -> int:
             page.locator(".calendar-cell[data-date='2027-01-08']").click()
             assert page.locator("[data-task-id='d13-exam-cv'] .time-badge").inner_text().strip() == "14:00-16:00"
             assert "13:30" in page.locator("[data-task-id='d13-exam-cv'] .buffer-badge").inner_text()
+            for tid, span in (
+                ("d13-mg-sprint0", "07:30-08:10"),
+                ("d13-cv-pre", "08:20-11:50"),
+                ("d13-mg-sprint1", "16:20-17:40"),
+                ("d13-mg-sprint1b", "21:20-22:50"),
+            ):
+                assert page.locator(f"[data-task-id='{tid}'] .time-badge").inner_text().strip() == span
+            assert_no_overflow("CV exam day")
             page.screenshot(path=str(QA_DIR / "01b_desktop_light_examday.png"), full_page=False)
+            page.locator(".calendar-cell[data-date='2027-01-09']").click()
+            assert page.locator(".tier-core [data-slot='morning'] .time-badge").all_inner_texts() == [
+                "08:30-10:20", "10:30-11:55",
+            ]
+            assert_no_overflow("MG exam day")
             page.locator("#jumpToday").click()
 
             page.locator("#sidebarToggle").click()

@@ -89,7 +89,9 @@ def run_qa() -> int:
             for tid, span in (
                 ("d13-mg-sprint0", "07:30-08:10"),
                 ("d13-cv-pre", "08:20-11:50"),
-                ("d13-mg-sprint1", "16:20-17:40"),
+                ("d12-mg6b", "16:15-17:25"),
+                ("d13-mg-sprint1", "17:30-18:50"),
+                ("d06-cn67b", "19:35-21:10"),
                 ("d13-mg-sprint1b", "21:20-22:50"),
             ):
                 assert page.locator(f"[data-task-id='{tid}'] .time-badge").inner_text().strip() == span

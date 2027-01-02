@@ -144,7 +144,11 @@ test("January core schedule respects exam days, revision windows and clock cover
     const limit = n <= 7 ? 142 : 136;
     const total = core.reduce((sum, t) => sum + Math.round(t.hours * 10), 0);
     assert.ok(total <= limit, day.date);
-    if (n === 12) assert.equal(total, 124);
+    if (n === 2) {
+      assert.equal(core[0].id, "d01-os1");
+      assert.equal(core[0].time, "10:35-12:35");
+    }
+    if (n === 12) assert.equal(total, 118);
     if (n === 13) assert.ok(total >= 135);
     if (n === 14) assert.equal(total, 121);
     if (n === 15) assert.equal(total, 48);
@@ -176,7 +180,7 @@ test("January core schedule respects exam days, revision windows and clock cover
     assert.ok(end <= mins(beforeExam.has(n) ? "22:55" : "23:20"), day.date);
     if (n === 12) assert.ok(end <= mins("22:45"));
     if (n === 13) {
-      assert.equal(core[0].id, "d09-os9");
+      assert.equal(core[0].id, "d17-os-launch");
       assert.ok(end <= mins("23:15"));
     }
     if (n === 14) assert.equal(core[0].time, "08:00-11:30");
@@ -185,8 +189,8 @@ test("January core schedule respects exam days, revision windows and clock cover
     if (n === 9) assert.deepEqual(core.filter(t => t.slot === "morning").map(t => t.id),
       ["d14-mg-pre", "d14-mg-pre2"]);
   }
-  assert.equal(slices.length, 17);
-  assert.equal(slices.reduce((sum, t) => sum + Math.round(t.hours * 10), 0), 194);
+  assert.equal(slices.length, 18);
+  assert.equal(slices.reduce((sum, t) => sum + Math.round(t.hours * 10), 0), 207);
 });
 
 test("postpone and undo restore the effective date", () => {
